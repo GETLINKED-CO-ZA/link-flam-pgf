@@ -2,6 +2,16 @@
 // photo: paste the Vercel Blob link. rating: 1-5. remote: true = Remote, false = Local / On-site.
 
 const FREELANCERS = [
+    {
+    id: 'heilet-e',
+    name: 'Heilet E.',
+    industry: 'Wellness Practitioner',
+    bio: '	Holistic health consultations, screenings, natural therapies and treatments.',
+    location: 'Nelspruit',
+    remote: true,
+    rating: 5,
+    photo: 'images/heileteloff.jpg'
+  },
   {
     id: 'berto-v',
     name: 'Berto v L.',
@@ -10,7 +20,7 @@ const FREELANCERS = [
     location: 'Mbombela',
     remote: true,
     rating: 5,
-    photo: 'images/berto.jpg'
+    photo: 'images/berto.jpg' 
   },
   {
     id: 'sasha-v',
