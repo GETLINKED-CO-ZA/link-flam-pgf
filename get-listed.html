@@ -1,37 +1,254 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Get listed – LINK F.L.A.M</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><header class="site" id="site-header"></header>
-<main><section><div class="wrap" style="max-width:760px">
-<h1 style="font-size:clamp(2rem,5vw,3rem)">Get listed on LINK F.L.A.M</h1>
-<p style="margin:10px 0 28px">Freelancers anywhere in the world can apply. You keep 100% of your quoted rate. The LINK team reviews every profile by hand.</p>
-<form id="ap" enctype="multipart/form-data">
-<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
-<fieldset><legend>Private details (only LINK sees these)</legend>
-<div class="two row"><div><label for="a1">Full name</label><input id="a1" name="full_name" required autocomplete="name"></div><div><label for="a2">WhatsApp / phone</label><input id="a2" name="phone" type="tel" required></div></div>
-<div class="two row"><div><label for="a3">Email</label><input id="a3" name="email" type="email" required></div><div><label for="a4">Standard rates</label><input id="a4" name="rates" required placeholder="e.g. R450 per hour"></div></div>
-</fieldset>
-<fieldset><legend>Public profile (shown to Seekers)</legend>
-<div class="two row"><div><label for="p1">Display name</label><input id="p1" name="display_name" required></div><div><label for="p2">Industry</label><input id="p2" name="industry" required placeholder="e.g. Graphic Design"></div></div>
-<div class="row"><label for="p3">Short service description</label><textarea id="p3" name="bio" rows="4" maxlength="220" required placeholder="What you do, in a sentence or two (max 220 characters)"></textarea></div>
-<div class="two row"><div><label for="p4">Location</label><input id="p4" name="location" required placeholder="City, or Anywhere"></div><div><label for="p5">Work style</label><select id="p5" name="remote"><option>Remote</option><option>Local / on-site</option><option>Both</option></select></div></div>
-<div class="row"><label for="p6">Profile photo</label><input id="p6" name="photo" type="file" accept="image/*" required><p class="note" style="margin-top:6px">A clear, friendly headshot. Max 3 MB.</p></div>
-</fieldset>
-<fieldset><legend>Portfolio (optional, only LINK sees this)</legend>
-<div class="row"><label for="q1">Portfolio link</label><input id="q1" name="portfolio_url" type="url" placeholder="https://yourportfolio.com"></div>
-<div class="row"><label for="q2">Portfolio document</label><input id="q2" name="portfolio_file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"><p class="note" style="margin-top:6px">PDF, Word, PowerPoint or an image. Max 2 MB. For anything bigger, share a link above instead.</p></div>
-</fieldset>
-<div class="consent"><input type="checkbox" id="p7" name="consent" value="yes" required><label for="p7">I agree to GET LINK (PTY) LTD storing my details and showing my public profile (display name, photo, industry, description, location and work style) on the marketplace, as explained in the <a href="privacy.html" target="_blank">Privacy Notice</a>.</label></div>
-<button class="btn" type="submit">Submit my application</button>
-<div class="msg" role="status"></div>
-</form></div></section></main>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Join LINK F.L.A.M | Professional sign-up</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+<style>
+#qn{max-width:720px;margin:0 auto;padding:clamp(24px,5vw,56px) 22px 70px}
+#qn .qhead{text-align:center;margin-bottom:30px}
+#qn .qhead p{margin:12px auto 0}
+#qn .bar{height:4px;background:var(--bg3);border-radius:4px;margin:26px 0 8px;overflow:hidden}
+#qn .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .6s ease}
+#qn .crumb{display:flex;justify-content:space-between;gap:12px;font-size:.85rem;color:var(--mute);margin-bottom:20px}
+#qn .qstep{display:none;border:1px solid var(--line);background:var(--bg2);border-radius:22px;padding:clamp(20px,5vw,38px)}
+#qn .qstep.on{display:block;animation:qfade .5s ease both}
+@keyframes qfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#qn h2{color:var(--gold);margin-bottom:6px;font-size:clamp(1.5rem,3.5vw,1.9rem)}
+#qn .qsub{color:var(--mute);margin:0 0 26px;font-size:.95rem}
+#qn .qf{margin-bottom:26px}
+#qn label,#qn .q{display:block;font-weight:600;color:#fff;font-size:1rem;margin-bottom:4px}
+#qn .q b,#qn label b{color:var(--gold)}
+#qn .hint{display:block;font-size:.85rem;color:var(--mute);margin-bottom:10px}
+#qn textarea{min-height:120px;resize:vertical}
+#qn .opts{display:flex;flex-wrap:wrap;gap:10px}
+#qn .opt{cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:11px 18px;background:var(--bg3);color:#fff;font:inherit;font-size:.95rem;transition:all .25s}
+#qn .opt:hover{border-color:var(--gold)}
+#qn .opt:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+#qn .opt.sel{background:var(--gold);border-color:var(--gold);color:#141414;font-weight:600}
+#qn .opt.sel::before{content:"\2713\00a0"}
+#qn .stat{display:block;font-size:.85rem;color:var(--gold2);margin-top:10px;min-height:1.3em;opacity:0;transition:opacity .5s}
+#qn .stat.show{opacity:1}
+#qn .qtags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#qn .qtag{background:var(--bg3);color:var(--gold2);border:1px solid var(--gold);border-radius:999px;padding:5px 12px;font:inherit;font-size:.88rem;cursor:pointer}
+#qn .qtag::after{content:" \00d7"}
+#qn input[type=file]{padding:10px 12px}
+#qn .qpv{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);margin-top:12px}
+#qn .err{color:#ffb4a8;font-size:.85rem;margin-top:8px;display:none}
+#qn .qf.bad .err{display:block}
+#qn .qf.bad input,#qn .qf.bad textarea{border-color:#ffb4a8}
+#qn .qnav{display:flex;justify-content:space-between;gap:12px;margin-top:30px}
+#qn .btn[disabled]{opacity:.5;cursor:wait}
+#qn .done{display:none;text-align:center;padding:40px 0}
+#qn .done p{margin:0 auto}
+#qn .qfoot{text-align:center;color:var(--mute);font-size:.8rem;margin-top:30px}
+#qn .qfoot a{color:var(--gold)}
+@media(max-width:520px){#qn .opt{padding:12px 16px}#qn .qnav{flex-direction:column-reverse}#qn .btn{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){#qn *{animation:none!important;transition:none!important}}
+</style></head><body><header class="site" id="site-header"></header>
+<main><div id="qn">
+<div class="qhead">
+  <h1 style="font-size:clamp(2.1rem,6vw,3.2rem)">Be the change.</h1>
+  <p>Join LINK F.L.A.M as an independent professional. It takes about five minutes, and you can go back at any step.</p>
+</div>
+<div class="bar"><i id="pb"></i></div>
+<div class="crumb"><span id="cs"></span><span id="cp"></span></div>
+<form id="form" novalidate autocomplete="on"><div id="steps"></div>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<div class="qnav"><button type="button" class="btn ghost" id="bk">Back</button><button type="button" class="btn" id="nx">Continue</button></div>
+</form>
+<div id="ok" class="done"><h2>Welcome to LINK.</h2><p class="qsub">Thank you. We have received your application and will contact you by your preferred method.</p></div>
+<div class="qfoot">
+GET LINK (PTY) LTD acts as a platform. You are an independent service provider.<br>
+Your details are used only to manage your LINK profile (POPIA). <a href="privacy.html" target="_blank">Privacy Notice</a>
+</div>
+</div></main>
 <footer id="site-footer"></footer><script src="app.js"></script><script src="extras.js"></script>
-<script>const ap=document.getElementById('ap');
-ap.onsubmit=e=>{e.preventDefault();
-const m=ap.querySelector('.msg'),err=t=>{m.className='msg err';m.textContent=t;};
-const ph=ap.photo.files[0],dc=ap.portfolio_file.files[0],MB=1024*1024;
-if(ph&&ph.size>3*MB)return err('Your photo is over 3 MB. Choose a smaller image.');
-if(dc){
- if(!/\.(pdf|docx?|pptx?|jpe?g|png)$/i.test(dc.name))return err('Your portfolio document must be a PDF, Word, PowerPoint or image file.');
- if(dc.size>2*MB)return err('Your portfolio document is over 2 MB. Choose a smaller file, or share a link instead.');
+<script>
+/* ---------- CONFIG ---------- */
+const CONFIG={
+  endpoint:"/api/submit",
+  whatsapp:"074 571 8332",
+  // REAL response counts only. Percentages show only once total reaches minToShow.
+  stats:{total:0,minToShow:10,counts:{}}
+};
+
+/* ---------- QUESTIONS ---------- */
+const S=[
+{t:"About you",s:"This is how we, clients and partners will address you.",f:[
+ {k:"name",l:"Full name and surname",type:"text",req:1,ac:"name"},
+ {k:"display",l:"Display name (shown publicly)",h:"Use your own name as an individual, for example \"Thandi M.\" Please do not enter a company or business name. F.L.A.M features individuals only.",type:"text",req:1,person:1},
+ {k:"phone",l:"Contact number",type:"tel",req:1,ac:"tel"},
+ {k:"email",l:"Email address",type:"email",req:1,ac:"email"},
+ {k:"city",l:"Which city do you live in?",h:"Please do not share your residential address. Stay safe.",type:"text",req:1},
+ {k:"contact",l:"Preferred method of contact",type:"one",o:["Email","WhatsApp","Call"],req:1}]},
+{t:"Your professional profile",s:"This shows how your services will be presented to clients.",f:[
+ {k:"photo",l:"Profile photo",h:"A clear, friendly photo of your face. Not a logo, and not a group photo. JPG or PNG, max 3 MB.",type:"file",req:1},
+ {k:"skill",l:"Primary skill or service you offer",h:"For example: your title, your achievements, and what you want to do.",type:"text",req:1},
+ {k:"skills",l:"Additional skills (optional)",h:"Type a skill and press Enter. Tap a skill to remove it.",type:"tags"},
+ {k:"bio",l:"Brief professional bio",h:"Who you are, your experience, and what drives your work.",type:"area",req:1},
+ {k:"links",l:"Show us some of your work (optional)",h:"Website, portfolio, Facebook or other links.",type:"text"}]},
+{t:"Pricing",s:"You set your own prices. LINK does not set them for you.",f:[
+ {k:"pricing",l:"How do you prefer to price your services?",type:"one",o:["Per hour","Per day","Per project / per gig","Depends on the job"],req:1},
+ {k:"range",l:"Your typical price range (estimate)",type:"one",o:["R100 - R300","R300 - R500","R500 - R1000","R1000 - R2500","R2500+"],req:1},
+ {k:"negotiable",l:"Are you open to negotiating your rate?",type:"one",o:["Yes","No"],req:1}]},
+{t:"Availability",s:"LINK does not assign work. Your availability helps match you with suitable opportunities.",f:[
+ {k:"hours",l:"How available are you per week?",type:"one",o:["1-5 hours","6-10 hours","20-30 hours","Flexible / On-demand"],req:1},
+ {k:"weekends",l:"Are you available on weekends and public holidays?",type:"one",o:["Yes (both)","No","Weekends only","Holidays only"],req:1}]},
+{t:"Your motivation",s:"We would like to understand why you are joining.",f:[
+ {k:"why",l:"Why do you want to join LINK?",h:"Choose all that apply.",type:"many",o:["Growth","Community","Experience","Exposure","Networking","Other"],req:1},
+ {k:"contribute",l:"When LINK contacts you, what is the one thing you would be excited to contribute?",type:"area",req:1}]},
+{t:"How LINK works",s:"Please confirm that you understand the structure.",f:[
+ {k:"market",l:"Do you understand that LINK is a marketplace platform and not an employer?",type:"one",o:["Yes","No"],req:1,must:"Yes"},
+ {k:"understand",l:"Do you understand the following?",h:"Select all that apply.",type:"many",o:["I operate as an independent service provider","Work opportunities are not guaranteed","I am responsible for my own pricing and services","Clients choose whether to book my services"],req:1,all:1},
+ {k:"payment",l:"Payment structure",h:"You set your own pricing. LINK applies a service fee per booking (standard jobs). High-value bookings may include a small additional percentage fee. You receive the balance after fees, after successful service completion.",type:"one",o:["Yes, I accept","No"],req:1,must:"Yes, I accept"},
+ {k:"withhold",l:"Do you understand that LINK may delay or withhold payment in cases of disputes, incomplete work or quality concerns?",type:"one",o:["Yes","No"],req:1,must:"Yes"},
+ {k:"professional",l:"Do you agree to operate professionally and represent LINK responsibly?",type:"one",o:["Yes","No"],req:1,must:"Yes"}]},
+{t:"Equipment",s:"You are responsible for your own tools and equipment unless otherwise agreed.",f:[
+ {k:"equip",l:"Do you have the tools and equipment for your service?",type:"one",o:["Yes","No"],req:1},
+ {k:"needs",l:"If no, which tools or equipment do you need?",type:"area"}]},
+{t:"Final confirmation",s:"One last step before you join.",f:[
+ {k:"ready",l:"Are you ready to join LINK's network and take part in opportunities as they arise?",type:"one",o:["Yes","No"],req:1,must:"Yes"},
+ {k:"accurate",l:"I confirm that all information provided is accurate.",type:"one",o:["Yes","No"],req:1,must:"Yes"},
+ {k:"notes",l:"Any questions, notes or requests? (optional)",type:"area"},
+ {k:"terms",l:"I confirm that:",h:"Tick each statement to continue.",type:"many",o:["I have read and understood the Terms & Conditions","I understand LINK is a marketplace, not employment","I accept the service fee structure","I agree to operate professionally and independently","I consent to LINK storing my details to manage my profile","I consent to LINK showing my display name and photo publicly on the marketplace"],req:1,all:1}]}
+];
+
+/* ---------- STATE + RENDER ---------- */
+const A={};let cur=0;
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const COMPANY=/\b(pty|ltd|limited|inc|incorporated|llc|cc|npc|group|holdings|trading|enterprises?|solutions|services|studios?|agency|company|co\.|corp|corporation|consulting|projects|logistics|media|designs|productions?)\b/i;
+const MB=1024*1024;
+
+function stat(k,o){
+  const st=CONFIG.stats,c=st.counts[k];
+  if(!c||st.total<st.minToShow||c[o]==null)return"";
+  const p=Math.round(c[o]/st.total*100);
+  return p>=50?`${p}% of LINK professionals chose this.`:`${p}% of LINK professionals also chose this.`;
 }
-if(ph&&dc&&ph.size+dc.size>4*MB)return err('Your photo and document together are over 4 MB. Please use smaller files.');
-submitForm(ap,'/api/apply','Application received. Check your inbox: the LINK F.L.A.M team is reviewing your profile and will be in touch.');};
+
+function build(){
+  const box=$("#steps");
+  S.forEach((st,si)=>{
+    const sec=el("div","qstep"+(si?"":" on"));sec.dataset.i=si;
+    sec.append(el("h2","",esc(st.t)),el("p","qsub",esc(st.s)));
+    st.f.forEach(f=>{
+      const w=el("div","qf");w.dataset.k=f.k;
+      const id="f_"+f.k;
+      if(f.type==="text"||f.type==="tel"||f.type==="email"){
+        w.append(el("label","",esc(f.l)+(f.req?' <b>*</b>':"")));w.lastChild.htmlFor=id;
+        if(f.h)w.append(el("span","hint",esc(f.h)));
+        const i=el("input");i.type=f.type;i.id=id;i.name=f.k;if(f.ac)i.autocomplete=f.ac;
+        i.oninput=()=>{A[f.k]=i.value.trim();w.classList.remove("bad")};w.append(i);
+      }else if(f.type==="file"){
+        w.append(el("label","",esc(f.l)+(f.req?' <b>*</b>':"")));w.lastChild.htmlFor=id;
+        if(f.h)w.append(el("span","hint",esc(f.h)));
+        const i=el("input");i.type="file";i.id=id;i.name=f.k;i.accept="image/*";
+        const pv=el("img","qpv");pv.alt="Photo preview";pv.style.display="none";
+        i.onchange=()=>{const fl=i.files[0];A[f.k]=fl||null;w.classList.remove("bad");
+          if(pv.src&&pv.src.startsWith("blob:"))URL.revokeObjectURL(pv.src);
+          if(fl&&fl.type.startsWith("image/")){pv.src=URL.createObjectURL(fl);pv.style.display="block"}else pv.style.display="none"};
+        w.append(i,pv);
+      }else if(f.type==="area"){
+        w.append(el("label","",esc(f.l)+(f.req?' <b>*</b>':"")));w.lastChild.htmlFor=id;
+        if(f.h)w.append(el("span","hint",esc(f.h)));
+        const t=el("textarea");t.id=id;t.name=f.k;t.oninput=()=>{A[f.k]=t.value.trim();w.classList.remove("bad")};w.append(t);
+      }else if(f.type==="tags"){
+        w.append(el("label","",esc(f.l)));w.lastChild.htmlFor=id;
+        w.append(el("span","hint",esc(f.h)));
+        const i=el("input");i.type="text";i.id=id;A[f.k]=[];
+        const tg=el("div","qtags");
+        const draw=()=>{tg.innerHTML="";A[f.k].forEach((s,n)=>{const b=el("button","qtag",esc(s));b.type="button";b.onclick=()=>{A[f.k].splice(n,1);draw()};tg.append(b)})};
+        const add=()=>{const v=i.value.replace(/,/g,"").trim();if(v&&!A[f.k].includes(v)&&A[f.k].length<15)A[f.k].push(v);i.value="";draw()};
+        i.onkeydown=e=>{if(e.key==="Enter"||e.key===","){e.preventDefault();add()}};i.onblur=add;
+        w.append(i,tg);
+      }else{
+        const many=f.type==="many";
+        w.append(el("span","q",esc(f.l)+(f.req?' <b>*</b>':"")));
+        if(f.h)w.append(el("span","hint",esc(f.h)));
+        const g=el("div","opts");g.setAttribute("role",many?"group":"radiogroup");
+        const sv=el("span","stat");sv.setAttribute("aria-live","polite");
+        if(many)A[f.k]=[];
+        f.o.forEach(o=>{
+          const b=el("button","opt",esc(o));b.type="button";
+          b.setAttribute("role",many?"checkbox":"radio");b.setAttribute("aria-checked","false");
+          b.onclick=()=>{
+            w.classList.remove("bad");
+            if(many){const a=A[f.k],n=a.indexOf(o);n<0?a.push(o):a.splice(n,1);b.classList.toggle("sel",n<0);b.setAttribute("aria-checked",n<0)}
+            else{A[f.k]=o;[...g.children].forEach(c=>{c.classList.remove("sel");c.setAttribute("aria-checked","false")});b.classList.add("sel");b.setAttribute("aria-checked","true")}
+            const m=stat(f.k,o);sv.textContent=m;sv.classList.toggle("show",!!m&&(many?A[f.k].includes(o):1));
+          };
+          g.append(b);
+        });
+        w.append(g,sv);
+      }
+      w.append(el("div","err",""));sec.append(w);
+    });
+    box.append(sec);
+  });
+}
+
+function ok(f){
+  const v=A[f.k];
+  if(!f.req)return"";
+  if(f.type==="file"){
+    if(!v)return"A profile photo is required.";
+    if(!v.type.startsWith("image/"))return"Please upload an image file (JPG or PNG).";
+    if(v.size>3*MB)return"Your photo is over 3 MB. Please choose a smaller image.";
+    return"";
+  }
+  if(f.type==="many"){
+    if(!v.length)return"Please choose at least one option.";
+    if(f.all&&v.length<f.o.length)return"Please tick every statement to continue.";
+    return"";
+  }
+  if(!v)return"This field is required.";
+  if(f.person&&COMPANY.test(v))return"This looks like a company name. Please use your own name as an individual.";
+  if(f.type==="email"&&!/^\S+@\S+\.\S+$/.test(v))return"Please enter a valid email address.";
+  if(f.type==="tel"&&v.replace(/\D/g,"").length<9)return"Please enter a valid number.";
+  if(f.must&&v!==f.must)return"You need to confirm this to join LINK. Questions? WhatsApp "+CONFIG.whatsapp+".";
+  return"";
+}
+
+function validate(){
+  let first=null;
+  S[cur].f.forEach(f=>{
+    const m=ok(f),w=$(`[data-k="${f.k}"]`);
+    w.classList.toggle("bad",!!m);$(".err",w).textContent=m;
+    if(m&&!first)first=w;
+  });
+  if(first)first.scrollIntoView({behavior:"smooth",block:"center"});
+  return!first;
+}
+
+function show(n){
+  cur=n;
+  document.querySelectorAll("#steps .qstep").forEach(s=>s.classList.toggle("on",+s.dataset.i===n));
+  $("#pb").style.width=((n+1)/S.length*100)+"%";
+  $("#cs").textContent="Step "+(n+1)+" of "+S.length;
+  $("#cp").textContent=S[n].t;
+  $("#bk").style.visibility=n?"visible":"hidden";
+  $("#nx").textContent=n===S.length-1?"Join LINK":"Continue";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function send(){
+  const b=$("#nx");b.disabled=true;b.textContent="Sending...";
+  try{
+    if($(".hp input").value){b.disabled=false;b.textContent="Join LINK";return}
+    const fd=new FormData();
+    Object.keys(A).forEach(k=>{const v=A[k];if(v instanceof File)fd.append(k,v);else if(Array.isArray(v))fd.append(k,JSON.stringify(v));else fd.append(k,v==null?"":v)});
+    fd.append("submittedAt",new Date().toISOString());
+    fd.append("website",$(".hp input").value);
+    const r=await fetch(CONFIG.endpoint,{method:"POST",body:fd});
+    if(!r.ok)throw 0;
+    $("#form").style.display="none";$("#qn .bar").style.display="none";$("#qn .crumb").style.display="none";
+    $("#ok").style.display="block";$("#ok").style.animation="qfade .8s ease both";window.scrollTo({top:0,behavior:"smooth"});
+  }catch(e){
+    b.disabled=false;b.textContent="Join LINK";
+    const w=$(`[data-k="terms"]`);w.classList.add("bad");$(".err",w).textContent="We could not send your application. Please try again, or WhatsApp "+CONFIG.whatsapp+".";
+  }
+}
+
+$("#nx").onclick=()=>{if(!validate())return;cur<S.length-1?show(cur+1):send()};
+$("#bk").onclick=()=>cur&&show(cur-1);
+build();show(0);
 </script></body></html>
