@@ -1,0 +1,58 @@
+const { parse, branded, sendMail, row, table, esc, fs } = require('./_lib');
+
+const COMPANY = /\b(pty|ltd|limited|inc|incorporated|llc|cc|npc|group|holdings|trading|enterprises?|solutions|services|studios?|agency|company|co\.|corp|corporation|consulting|projects|logistics|media|designs|productions?)\b/i;
+
+// Questionnaire fields in the order they appear in the email to LINK
+const FIELDS = [
+  ['ABOUT YOU'], ['name', 'Full name'], ['display', 'Display name (public)'], ['phone', 'Phone'], ['email', 'Email'], ['city', 'City'], ['contact', 'Preferred contact'],
+  ['PROFILE'], ['skill', 'Primary skill'], ['skills', 'Additional skills'], ['bio', 'Bio'], ['links', 'Work links'], ['photo', 'Profile photo'],
+  ['PRICING'], ['pricing', 'Pricing style'], ['range', 'Price range'], ['negotiable', 'Negotiable'],
+  ['AVAILABILITY'], ['hours', 'Hours per week'], ['weekends', 'Weekends / holidays'],
+  ['MOTIVATION'], ['why', 'Why join'], ['contribute', 'Would contribute'],
+  ['UNDERSTANDING'], ['market', 'Understands marketplace'], ['understand', 'Understands'], ['payment', 'Payment structure'],
+  ['withhold', 'Payment may be withheld'], ['professional', 'Professional'],
+  ['EQUIPMENT'], ['equip', 'Has equipment'], ['needs', 'Needs'],
+  ['CONFIRMATION'], ['ready', 'Ready'], ['accurate', 'Accurate'], ['notes', 'Notes'], ['terms', 'Terms confirmed'], ['submittedAt', 'Submitted at']
+];
+
+const val = v => Array.isArray(v) ? (v.join(', ') || '-') : (String(v ?? '').trim() || '-');
+const ARRAYS = ['skills', 'why', 'understand', 'terms'];
+
+const handler = async (req, res) => {
+  if (req.method !== 'POST') return res.status(405).end();
+  try {
+    const { fields: f, files } = await parse(req);
+    // Spam trap
+    if (f.website) return res.status(200).json({ ok: true });
+    ARRAYS.forEach(k => { try { f[k] = JSON.parse(f[k] || '[]'); } catch (e) { f[k] = []; } });
+    if (!f.name || !f.display || !f.email || !/^\S+@\S+\.\S+$/.test(f.email)) return res.status(400).json({ error: 'Missing fields' });
+    if (COMPANY.test(f.display)) return res.status(400).json({ error: 'Display name must be an individual' });
+
+    const photo = files.photo && files.photo[0];
+    if (!photo || !photo.size || !String(photo.mimetype || '').startsWith('image/')) {
+      return res.status(400).json({ error: 'Profile photo required' });
+    }
+    f.photo = `${photo.originalFilename || 'photo'} (attached)`;
+    const rows = FIELDS.map(([k, l]) => l ? row(l, val(f[k])) : row(k, ''));
+
+    await sendMail({
+      to: process.env.LINK_EMAIL,
+      replyTo: f.email,
+      subject: `New LINK F.L.A.M application: ${String(f.name).slice(0, 80)}`,
+      html: branded('New professional application', table(rows)),
+      attachment: [{ name: photo.originalFilename || 'photo.jpg', content: fs.readFileSync(photo.filepath).toString('base64') }]
+    });
+    await sendMail({
+      to: f.email,
+      subject: 'Your LINK F.L.A.M application is in review',
+      html: branded(`Thanks, ${esc(String(f.name).split(' ')[0])}`,
+        '<p>We have received your application and will contact you by your preferred method.</p><p>Remember: you set your own prices and operate as an independent service provider.</p>')
+    });
+    res.status(200).json({ ok: true });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'Could not send' });
+  }
+};
+module.exports = handler;
+module.exports.config = { api: { bodyParser: false } };
