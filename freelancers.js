@@ -77,7 +77,7 @@ const FREELANCERS = [
   name: 'Diederik N.',
   industry: 'Automotive',
   bio: 'Automotive Specialist delivering precision diagnostics, preventative maintenance, and high-caliber mechanical repairs. Committed to maximizing vehicle safety, efficiency, and longevity.',
-  location: 'Mbombela',
+  location: 'Nelspruit',
   remote: false,
   rating: 4,
   photo: 'images/diederik.jpg'
