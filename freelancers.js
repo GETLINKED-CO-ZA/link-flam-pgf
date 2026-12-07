@@ -40,7 +40,7 @@ const FREELANCERS = [
     location: 'Nelspruit',
     remote: true,
     rating: 5,
-    photo: 'images/mariskava.jpg' 
+    photo: 'images/mariskava.png' 
   },    
     {
     id: 'marindav',
@@ -70,7 +70,7 @@ const FREELANCERS = [
     location: 'Nelspruit',
     remote: false,
     rating: 5,
-    photo: 'images/neelsvdb.png'
+    photo: 'images/neelsvdb.jpg'
   },
 {
   id: 'diederik-n',
