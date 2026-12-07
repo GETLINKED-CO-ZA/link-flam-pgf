@@ -79,7 +79,7 @@ const FREELANCERS = [
   bio: 'Automotive Specialist delivering precision diagnostics, preventative maintenance, and high-caliber mechanical repairs. Committed to maximizing vehicle safety, efficiency, and longevity.',
   location: 'Nelspruit',
   remote: false,
-  rating: 4,
+  rating: 5,
   photo: 'images/diederik.jpg'
 },
   {
