@@ -17,7 +17,7 @@ const FREELANCERS = [
     name: 'Berto v L.',
     industry: 'Health and Safety',
     bio: 'Pr.Chasa. Grad. Saiosh PHD. Ergo Auditor and Accredited Trainer',
-    location: 'Mbombela',
+    location: 'Nelspruit',
     remote: true,
     rating: 5,
     photo: 'images/berto.jpg' 
@@ -29,9 +29,19 @@ const FREELANCERS = [
     bio: 'Mobile hair stylist, for men, woman, and special occasions.',
     location: 'Nelspruit',
     remote: false,
-    rating: 4,
+    rating: 5,
     photo: 'images/sasha.jpg'
   },
+  {
+    id: 'mariskava',
+    name: 'Mariska v A.',
+    industry: 'Advertising/Marketing',
+    bio: 'Creative content creator transforming ideas into engaging visuals and inspiring stories that capture attention, connect people and leave lasting impressions.',
+    location: 'Nelspruit',
+    remote: true,
+    rating: 5,
+    photo: 'images/mariskava.jpg' 
+  },    
     {
     id: 'marindav',
     name: 'Marinda v d B.',
@@ -39,7 +49,7 @@ const FREELANCERS = [
     bio: 'Savoury platters and homemade favourites for every occasion! From custom cakes and koeksisters to cheesecakes, plus all your sewing needs, from buttons to bespoke outfits.',
     location: 'Nelspruit',
     remote: false,
-    rating: 3,
+    rating: 5,
     photo: 'images/marindavdb.png'
   },
   {
@@ -47,21 +57,31 @@ const FREELANCERS = [
     name: 'Willem Henri v L.',
     industry: 'Website Creator',
     bio: 'I create launch-ready websites for your brand.',
-    location: 'Remote',
+    location: 'Nelspruit',
     remote: true,
     rating: 5,
     photo: 'images/willemhenrivanloo.jpg'
   },
-  {
-    id: 'diederik-n',
-    name: 'Diederik N.',
-    industry: 'Automotive',
-    bio: 'Automotive Specialist delivering precision diagnostics, preventative maintenance, and high-caliber mechanical repairs. Committed to maximizing vehicle safety, efficiency, and longevity with unmatched expertise.',
-    location: 'Mbombela',
+        {
+    id: 'neelsv',
+    name: 'Neels v d B.',
+    industry: 'Steel Fabrication & Engineering Specialist',
+    bio: 'Experienced steel fabrication specialist delivering quality welding, manufacturing, repairs and installations with precision, reliability and excellent workmanship.',
+    location: 'Nelspruit',
     remote: false,
-    rating: 4,
-    photo: 'images/diederik.jpg'
+    rating: 5,
+    photo: 'images/neelsvdb.png'
   },
+{
+  id: 'diederik-n',
+  name: 'Diederik N.',
+  industry: 'Automotive',
+  bio: 'Automotive Specialist delivering precision diagnostics, preventative maintenance, and high-caliber mechanical repairs. Committed to maximizing vehicle safety, efficiency, and longevity.',
+  location: 'Mbombela',
+  remote: false,
+  rating: 4,
+  photo: 'images/diederik.jpg'
+},
   {
     id: 'template',
     name: 'Your Name Here.',
