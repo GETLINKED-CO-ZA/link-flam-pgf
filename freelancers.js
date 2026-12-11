@@ -22,6 +22,16 @@ const FREELANCERS = [
     rating: 5,
     photo: 'images/berto.jpg' 
   },
+        {
+    id: 'antonio-vds',
+    name: 'Tony vd S.',
+    industry: 'Digital Operations',
+    bio: '	Remote Excel and spreadsheet cleanup, formatting, duplicate checks, data organisation, document formatting and conversion, source-linked public research, website content updates and workflow QA',
+    location: 'Cape Town',
+    remote: true,
+    rating: 5,
+    photo: 'images/antoniovanderschyff.jpg'
+  },
   {
     id: 'sasha-v',
     name: 'Sasha v D.',
