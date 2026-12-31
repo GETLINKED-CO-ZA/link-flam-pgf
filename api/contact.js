@@ -1,0 +1,14 @@
+const { parse, branded, sendMail, row, table } = require('./_lib'), s = require('./_store');
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') return res.status(405).end();
+  try {
+    const { fields: f } = await parse(req);
+    if (f.website) return res.json({ ok: true });
+    if (!f.name || !f.email || !f.message) return res.status(400).json({ error: 'Missing fields' });
+    const m = { date: new Date().toISOString(), role: f.role, topic: f.topic, name: f.name, email: f.email, message: f.message };
+    await s.save(`messages/${s.newId()}.json`, m);
+    await sendMail({ to: process.env.LINK_EMAIL, replyTo: f.email, subject: `${m.role}: ${m.topic}`, html: branded('New enquiry', table(Object.entries(m).map(([k, v]) => row(k, v)))) });
+    res.json({ ok: true });
+  } catch (e) { console.error(e); res.status(500).json({ error: 'Could not send' }); }
+};
+module.exports.config = { api: { bodyParser: false } };

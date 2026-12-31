@@ -1,4 +1,5 @@
 const { parse, branded, sendMail, row, table, esc, fs } = require('./_lib');
+const s = require('./_store');
 
 const COMPANY = /\b(pty|ltd|limited|inc|incorporated|llc|cc|npc|group|holdings|trading|enterprises?|solutions|services|studios?|agency|company|co\.|corp|corporation|consulting|projects|logistics|media|designs|productions?)\b/i;
 
@@ -35,13 +36,11 @@ const handler = async (req, res) => {
     f.photo = `${photo.originalFilename || 'photo'} (attached)`;
     const rows = FIELDS.map(([k, l]) => l ? row(l, val(f[k])) : row(k, ''));
 
-    await sendMail({
-      to: process.env.LINK_EMAIL,
-      replyTo: f.email,
-      subject: `New LINK F.L.A.M application: ${String(f.name).slice(0, 80)}`,
-      html: branded('New professional application', table(rows)),
-      attachment: [{ name: photo.originalFilename || 'photo.jpg', content: fs.readFileSync(photo.filepath).toString('base64') }]
-    });
+    const id = s.newId(), photoPath = `photos/${id}`;
+    await s.save(photoPath, fs.readFileSync(photo.filepath), photo.mimetype);
+    const answers = Object.fromEntries(FIELDS.filter(([, l]) => l).map(([k, l]) => [l, val(f[k])]));
+    await s.save(`profiles/${id}.json`, { id, status: 'pending', order: Date.now(), name: f.display, fullName: f.name, email: f.email, industry: f.skill || 'Other', bio: f.bio || '', location: f.city || '', remote: false, rating: 5, photo: `/api/freelancers?photo=${id}`, photoPath, answers });
+    await sendMail({ to: process.env.LINK_EMAIL, replyTo: f.email, subject: `New application: check your dashboard`, html: branded('New application to review', `<p>${esc(f.display)} has applied.</p><p><a href="https://${req.headers.host}/admin">Open your dashboard</a></p>`) });
     await sendMail({
       to: f.email,
       subject: 'Your LINK F.L.A.M application is in review',

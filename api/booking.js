@@ -1,4 +1,5 @@
 const { parse, branded, sendMail, row, table } = require('./_lib');
+const s = require('./_store');
 
 // Turns 2026-11-28 into "Saturday, 28 November 2026"
 const niceDate = d => {
@@ -29,6 +30,9 @@ module.exports = async (req, res) => {
       row('Privacy consent', f.consent ? 'Yes' : 'No')
     ]);
 
+    const { website, ...booking } = f;
+    await s.save(`bookings/${s.newId()}.json`, { ...booking, created: new Date().toISOString() });
+
     // 1. To LINK
     await sendMail({
       to: process.env.LINK_EMAIL,
@@ -41,7 +45,7 @@ module.exports = async (req, res) => {
       to: f.email,
       subject: 'We received your LINK F.L.A.M booking request',
       html: branded(`Thanks, ${f.name.split(' ')[0]}`,
-        `<p>We have your request for <b style="color:#ffffff">${f.freelancer_name}</b>. LINK will confirm their availability and then connect you both.</p>${details}`)
+        `<p>We have your request for <b style="color:#ffffff">${String(f.freelancer_name).replace(/[<>&]/g, '')}</b>. LINK will confirm their availability and then connect you both.</p>${details}`)
     });
     res.status(200).json({ ok: true });
   } catch (e) {
