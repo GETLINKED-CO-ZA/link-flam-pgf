@@ -9,7 +9,7 @@ const FIELDS = [
   ['PROFILE'], ['skill', 'Primary skill'], ['skills', 'Additional skills'], ['bio', 'Bio'], ['links', 'Work links'], ['photo', 'Profile photo'], ['document', 'Supporting document'],
   ['PRICING'], ['pricing', 'Pricing style'], ['range', 'Price range'], ['negotiable', 'Negotiable'],
   ['AVAILABILITY'], ['hours', 'Hours per week'], ['weekends', 'Weekends / holidays'],
-  ['MOTIVATION'], ['why', 'Why join'], ['contribute', 'Would contribute'],
+  ['MOTIVATION'], ['why', 'Why join'], ['whyOther', 'Other reason for joining'], ['contribute', 'Would contribute'],
   ['UNDERSTANDING'], ['market', 'Understands marketplace'], ['understand', 'Understands'], ['payment', 'Payment structure'],
   ['withhold', 'Payment may be withheld'], ['professional', 'Professional'],
   ['EQUIPMENT'], ['equip', 'Has equipment'], ['needs', 'Needs'],
@@ -28,6 +28,13 @@ const handler = async (req, res) => {
     ARRAYS.forEach(k => { try { f[k] = JSON.parse(f[k] || '[]'); } catch (e) { f[k] = []; } });
     try { if (f.range) f.range = JSON.parse(f.range); } catch (e) { /* preserve legacy range text */ }
     if (!f.name || !f.display || !f.email || !/^\S+@\S+\.\S+$/.test(f.email)) return res.status(400).json({ error: 'Missing fields' });
+    f.email = String(f.email).trim().toLowerCase();
+    if (f.email !== 'movasocialsa@gmail.com') {
+      const existing = await s.all('profiles/');
+      if (existing.some(p => String(p.email || '').trim().toLowerCase() === f.email)) {
+        return res.status(409).json({ error: 'Whoops, you already have a profile with this email.' });
+      }
+    }
     if (COMPANY.test(f.display)) return res.status(400).json({ error: 'Display name must be an individual' });
 
     const photo = files.photo && files.photo[0];
@@ -52,7 +59,21 @@ const handler = async (req, res) => {
     }
     const answers = Object.fromEntries(FIELDS.filter(([, l]) => l).map(([k, l]) => [l, val(f[k])]));
     await s.save(`profiles/${id}.json`, { id, status: 'pending', order: Date.now(), name: f.display, fullName: f.name, email: f.email, industry: f.skill || 'Other', bio: f.bio || '', location: f.city || '', remote: false, rating: 5, photo: `/api/freelancers?photo=${id}`, photoPath, documentPath, answers });
-    await sendMail({ to: process.env.LINK_EMAIL, replyTo: f.email, subject: `New application: check your dashboard`, html: branded('New application to review', `<p>${esc(f.display)} has applied.</p><p><a href="https://${req.headers.host}/admin">Open your dashboard</a></p>`) });
+    const hasPortfolioLink = !!String(f.links || '').trim();
+    const hasPortfolioPdf = !!documentPath;
+    const confirmationsComplete = Array.isArray(f.terms) && f.terms.length === 6 && f.accurate === 'Yes' && f.ready === 'Yes' && f.market === 'Yes' && f.payment === 'Yes, I accept' && f.withhold === 'Yes' && f.professional === 'Yes';
+    const overview = table([
+      row('Full name and surname', f.name),
+      row('Display name', f.display),
+      row('Primary skill', f.skill || '-'),
+      row('What they would contribute to LINK', f.contribute || '-'),
+      row('Portfolio link supplied', hasPortfolioLink ? 'YES' : 'NO'),
+      row('Portfolio PDF attached', hasPortfolioPdf ? 'YES' : 'NO'),
+      row('Required confirmations completed', confirmationsComplete ? 'YES' : 'NO')
+    ]);
+    const adminUrl = `https://${req.headers.host}/admin`;
+    const adminEmail = branded('New application to review', `<p><strong>${esc(f.name)}</strong> has submitted a LINK F.L.A.M application.</p>${overview}<p style="margin:26px 0"><a href="${adminUrl}" style="display:inline-block;background:#1b7b61;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:9px">Open LINK Admin Dashboard</a></p><p style="font-size:13px;color:#706b60">Discover more about LINK: <a href="https://www.getlinked.co.za" style="color:#1b7b61">www.getlinked.co.za</a></p>`);
+    await sendMail({ to: process.env.LINK_EMAIL, replyTo: f.email, subject: `New LINK F.L.A.M application: ${f.name}`, html: adminEmail });
     await sendMail({
       to: f.email,
       subject: 'Your LINK F.L.A.M application is in review',
