@@ -185,8 +185,8 @@ function build(){
         const range=el("input");range.type="range";range.min="100";range.max="20000";range.step="100";range.value="1000";range.setAttribute("aria-label","Typical price in R100 intervals");
         const ticks=el("div","price-ticks","R100 <span>R10,000+</span>");
         const custom=el("button","opt price-custom","Custom pricing · Recommended");custom.type="button";
-        const customInput=el("input");customInput.type="text";customInput.placeholder="Describe your custom pricing (e.g. quote per project)";customInput.style.display="none";
-        const sliderAgain=el("button","opt","Use R100 slider instead");sliderAgain.type="button";sliderAgain.style.display="none";
+        const customInput=el("input");customInput.type="text";customInput.placeholder="Describe your custom pricing (e.g. quote per project)";customInput.style.display="none";customInput.style.marginTop="14px";customInput.style.width="100%";
+        const sliderAgain=el("button","opt","Use Slider");sliderAgain.type="button";sliderAgain.style.display="none";
         sliderAgain.onclick=()=>{range.disabled=false;custom.classList.remove("sel");customInput.style.display="none";sliderAgain.style.display="none";update()};
         const update=()=>{A[f.k]={mode:"range",value:+range.value};read.textContent="R"+(+range.value).toLocaleString("en-ZA");custom.classList.remove("sel");customInput.style.display="none";w.classList.remove("bad")};
         range.oninput=update;
@@ -222,6 +222,13 @@ function build(){
           g.append(b);
         });
         w.append(g,sv);
+        if(f.k==="why"){
+          const other=el("input");other.type="text";other.name="whyOther";other.placeholder="Tell us a little more about your reason (optional)";other.style.display="none";other.style.marginTop="12px";other.setAttribute("aria-label","Other reason for joining LINK");
+          const syncOther=()=>{const visible=A.why.includes("Other");other.style.display=visible?"block":"none";if(!visible)A.whyOther="";};
+          other.oninput=()=>{A.whyOther=other.value.trim()};
+          [...g.children].forEach(button=>{const prior=button.onclick;button.onclick=()=>{prior();syncOther();};});
+          w.append(other);
+        }
       }
       w.append(el("div","err",""));sec.append(w);
     });
@@ -288,7 +295,7 @@ async function send(){
     fd.append("submittedAt",new Date().toISOString());
     fd.append("website",$(".hp input").value);
     const r=await fetch(CONFIG.endpoint,{method:"POST",body:fd});
-    if(!r.ok)throw 0;
+    if(!r.ok){let message="We could not send your application. Please try again.";try{const data=await r.json();if(data&&data.error)message=data.error;}catch(e){}throw new Error(message);}
     const form=$("#form"),transition=$("#welcome-transition");
     form.style.transition="opacity .65s ease, transform .65s ease";form.style.opacity="0";form.style.transform="translateY(-8px)";
     $("#qn .bar").style.display="none";$("#qn .crumb").style.display="none";
@@ -296,7 +303,7 @@ async function send(){
     setTimeout(()=>{transition.style.opacity="0";transition.style.transition="opacity .55s ease";setTimeout(()=>{transition.style.display="none";$("#ok").style.display="block";$("#ok").style.animation="qfade .8s ease both";},550)},3000);
   }catch(e){
     b.disabled=false;b.textContent="Join LINK";
-    const w=$(`[data-k="terms"]`);w.classList.add("bad");$(".err",w).textContent="We could not send your application. Please try again, or WhatsApp "+CONFIG.whatsapp+".";
+    const w=$(`[data-k="terms"]`);w.classList.add("bad");$(".err",w).textContent=(e&&e.message?e.message:"We could not send your application. Please try again.")+" If you need help, WhatsApp "+CONFIG.whatsapp+".";
   }
 }
 
