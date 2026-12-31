@@ -5,7 +5,7 @@ const fs = require('fs');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function parse(req) {
-  const form = formidable({ maxFileSize: 3 * 1024 * 1024, maxTotalFileSize: 4 * 1024 * 1024, allowEmptyFiles: true, minFileSize: 0 });
+  const form = formidable({ maxFileSize: 10 * 1024 * 1024, maxTotalFileSize: 14 * 1024 * 1024, allowEmptyFiles: true, minFileSize: 0 });
   const [f, files] = await form.parse(req);
   const fields = {};
   for (const k in f) fields[k] = f[k][0];

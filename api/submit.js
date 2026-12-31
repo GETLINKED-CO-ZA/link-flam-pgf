@@ -6,7 +6,7 @@ const COMPANY = /\b(pty|ltd|limited|inc|incorporated|llc|cc|npc|group|holdings|t
 // Questionnaire fields in the order they appear in the email to LINK
 const FIELDS = [
   ['ABOUT YOU'], ['name', 'Full name'], ['display', 'Display name (public)'], ['phone', 'Phone'], ['email', 'Email'], ['city', 'City'], ['contact', 'Preferred contact'],
-  ['PROFILE'], ['skill', 'Primary skill'], ['skills', 'Additional skills'], ['bio', 'Bio'], ['links', 'Work links'], ['photo', 'Profile photo'],
+  ['PROFILE'], ['skill', 'Primary skill'], ['skills', 'Additional skills'], ['bio', 'Bio'], ['links', 'Work links'], ['photo', 'Profile photo'], ['document', 'Supporting document'],
   ['PRICING'], ['pricing', 'Pricing style'], ['range', 'Price range'], ['negotiable', 'Negotiable'],
   ['AVAILABILITY'], ['hours', 'Hours per week'], ['weekends', 'Weekends / holidays'],
   ['MOTIVATION'], ['why', 'Why join'], ['contribute', 'Would contribute'],
@@ -16,8 +16,8 @@ const FIELDS = [
   ['CONFIRMATION'], ['ready', 'Ready'], ['accurate', 'Accurate'], ['notes', 'Notes'], ['terms', 'Terms confirmed'], ['submittedAt', 'Submitted at']
 ];
 
-const val = v => Array.isArray(v) ? (v.join(', ') || '-') : (String(v ?? '').trim() || '-');
-const ARRAYS = ['skills', 'why', 'understand', 'terms'];
+const val = v => Array.isArray(v) ? (v.join(', ') || '-') : (v && typeof v === 'object' && v.mode === 'custom' ? ('Custom: ' + String(v.value || 'Quote per project')) : (v && typeof v === 'object' && v.mode === 'range' ? ('R' + Number(v.value || 0).toLocaleString('en-ZA')) : (String(v ?? '').trim() || '-')));
+const ARRAYS = ['skills', 'why', 'understand', 'terms', 'contact'];
 
 const handler = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
@@ -26,6 +26,7 @@ const handler = async (req, res) => {
     // Spam trap
     if (f.website) return res.status(200).json({ ok: true });
     ARRAYS.forEach(k => { try { f[k] = JSON.parse(f[k] || '[]'); } catch (e) { f[k] = []; } });
+    try { if (f.range) f.range = JSON.parse(f.range); } catch (e) { /* preserve legacy range text */ }
     if (!f.name || !f.display || !f.email || !/^\S+@\S+\.\S+$/.test(f.email)) return res.status(400).json({ error: 'Missing fields' });
     if (COMPANY.test(f.display)) return res.status(400).json({ error: 'Display name must be an individual' });
 
@@ -38,8 +39,19 @@ const handler = async (req, res) => {
 
     const id = s.newId(), photoPath = `photos/${id}`;
     await s.save(photoPath, fs.readFileSync(photo.filepath), photo.mimetype);
+    const document = files.document && files.document[0];
+    let documentPath = null;
+    if (document && document.size) {
+      if (document.mimetype !== 'application/pdf' && !String(document.originalFilename || '').toLowerCase().endsWith('.pdf')) {
+        return res.status(400).json({ error: 'Supporting document must be a PDF.' });
+      }
+      if (document.size > 10 * 1024 * 1024) return res.status(400).json({ error: 'PDF must be 10 MB or smaller.' });
+      documentPath = `documents/${id}.pdf`;
+      await s.save(documentPath, fs.readFileSync(document.filepath), 'application/pdf');
+      f.document = `${document.originalFilename || 'supporting-document.pdf'} (PDF attached)`;
+    }
     const answers = Object.fromEntries(FIELDS.filter(([, l]) => l).map(([k, l]) => [l, val(f[k])]));
-    await s.save(`profiles/${id}.json`, { id, status: 'pending', order: Date.now(), name: f.display, fullName: f.name, email: f.email, industry: f.skill || 'Other', bio: f.bio || '', location: f.city || '', remote: false, rating: 5, photo: `/api/freelancers?photo=${id}`, photoPath, answers });
+    await s.save(`profiles/${id}.json`, { id, status: 'pending', order: Date.now(), name: f.display, fullName: f.name, email: f.email, industry: f.skill || 'Other', bio: f.bio || '', location: f.city || '', remote: false, rating: 5, photo: `/api/freelancers?photo=${id}`, photoPath, documentPath, answers });
     await sendMail({ to: process.env.LINK_EMAIL, replyTo: f.email, subject: `New application: check your dashboard`, html: branded('New application to review', `<p>${esc(f.display)} has applied.</p><p><a href="https://${req.headers.host}/admin">Open your dashboard</a></p>`) });
     await sendMail({
       to: f.email,
