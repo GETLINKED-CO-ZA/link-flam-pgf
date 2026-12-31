@@ -142,3 +142,11 @@ h1,h2{color:#7b1c1c}label{display:block;margin-top:10px}
 .admin-login input{margin-bottom:12px}
 .admin-message{color:var(--gold2);min-height:24px;margin:8px 0}
 @media(max-width:700px){.admin-profile{grid-template-columns:1fr}.admin-profile-actions{justify-content:flex-start;max-width:none}.admin-profile-main{align-items:flex-start}.admin-avatar{width:58px;height:58px}.admin-shell{padding-inline:15px}}
+
+/* Premium dashboard navigation tiles */
+.admin-stat-link{font:inherit;text-align:left;width:100%;cursor:pointer;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;display:block}
+.admin-stat-link:hover,.admin-stat-link:focus-visible{transform:translateY(-3px);border-color:#1b7b61;box-shadow:0 12px 28px rgba(27,123,97,.15);outline:none}
+.admin-stat-link small{display:block;margin-top:12px;color:#1b7b61;font-size:.76rem;font-weight:700}
+.admin-panel{scroll-margin-top:24px;transition:box-shadow .35s ease,border-color .35s ease}
+.admin-panel.admin-focus{border-color:#1b7b61;box-shadow:0 0 0 4px rgba(27,123,97,.13),0 16px 38px rgba(27,123,97,.12)}
+.admin-profile[hidden]{display:none!important}

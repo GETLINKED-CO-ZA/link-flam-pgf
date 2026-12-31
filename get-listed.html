@@ -36,6 +36,12 @@
 #qn .btn[disabled]{opacity:.5;cursor:wait}
 #qn .done{display:none;text-align:center;padding:40px 0}
 #qn .done p{margin:0 auto}
+#qn #welcome-transition{min-height:260px;display:none;opacity:0;animation:welcomeFade .7s ease forwards}
+#qn .welcome-word{animation:welcomePulse 1.5s ease-in-out infinite alternate}
+#qn .welcome-orbit{width:66px;height:66px;margin:0 auto 18px;position:relative;border:2px solid rgba(27,123,97,.25);border-radius:50%;animation:orbitSpin 2.2s linear infinite}
+#qn .welcome-orbit span{position:absolute;width:11px;height:11px;border-radius:50%;background:#1b7b61;box-shadow:0 0 13px rgba(27,123,97,.8)}
+#qn .welcome-orbit span:nth-child(1){top:-5px;left:26px}#qn .welcome-orbit span:nth-child(2){right:-5px;bottom:10px}#qn .welcome-orbit span:nth-child(3){left:2px;bottom:3px}
+@keyframes welcomeFade{to{opacity:1}}@keyframes welcomePulse{from{opacity:.72;transform:scale(.98)}to{opacity:1;transform:scale(1.03)}}@keyframes orbitSpin{to{transform:rotate(360deg)}}
 #qn .qfoot{text-align:center;color:var(--mute);font-size:.8rem;margin-top:30px}
 #qn .qfoot a{color:var(--gold)}
 @media(max-width:520px){#qn .opt{padding:12px 16px}#qn .qnav{flex-direction:column-reverse}#qn .btn{width:100%;text-align:center}}
@@ -49,6 +55,9 @@
 #qn .opt{transition:background .28s ease,border-color .28s ease,box-shadow .28s ease,transform .28s ease}
 #qn .opt.sel{background:#1b7b61;border-color:#1b7b61;box-shadow:0 0 14px rgba(27,123,97,.4),0 0 28px rgba(27,123,97,.14);transform:translateY(-1px)}
 #qn .qf[data-k="understand"] .q,#qn .qf[data-k="understand"] .hint{text-align:left}
+#qn .qf[data-k="terms"],#qn .qf[data-k="terms"] .q,#qn .qf[data-k="terms"] .hint,#qn .qf[data-k="terms"] .opts{text-align:left}
+#qn .qf[data-k="terms"] .opts{align-items:flex-start}
+#qn .qf[data-k="terms"] .opt{border-radius:13px;text-align:left}
 #qn .qf[data-k="understand"] .opts{justify-content:flex-start;text-align:left}
 #qn .qf[data-k="understand"] .opt{text-align:left;justify-content:flex-start;border-radius:13px}
 #qn .qf[data-k="understand"]{text-align:left}
@@ -66,6 +75,7 @@
 <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 <div class="qnav"><button type="button" class="btn ghost" id="bk">Back</button><button type="button" class="btn" id="nx">Continue</button></div>
 </form>
+<div id="welcome-transition" class="done" aria-live="polite"><div class="welcome-orbit" aria-hidden="true"><span></span><span></span><span></span></div><h2 class="welcome-word">Welcome...</h2><p class="qsub">You are taking your next step with LINK.</p></div>
 <div id="ok" class="done"><h2>Welcome to LINK.</h2><p class="qsub">Thank you. We have received your application and will contact you by your preferred method.</p></div>
 <div class="qfoot">
 GET LINK (PTY) LTD acts as a platform. You are an independent service provider.<br>
@@ -279,8 +289,11 @@ async function send(){
     fd.append("website",$(".hp input").value);
     const r=await fetch(CONFIG.endpoint,{method:"POST",body:fd});
     if(!r.ok)throw 0;
-    $("#form").style.display="none";$("#qn .bar").style.display="none";$("#qn .crumb").style.display="none";
-    $("#ok").style.display="block";$("#ok").style.animation="qfade .8s ease both";window.scrollTo({top:0,behavior:"smooth"});
+    const form=$("#form"),transition=$("#welcome-transition");
+    form.style.transition="opacity .65s ease, transform .65s ease";form.style.opacity="0";form.style.transform="translateY(-8px)";
+    $("#qn .bar").style.display="none";$("#qn .crumb").style.display="none";
+    setTimeout(()=>{form.style.display="none";transition.style.display="block";window.scrollTo({top:0,behavior:"smooth"});},650);
+    setTimeout(()=>{transition.style.opacity="0";transition.style.transition="opacity .55s ease";setTimeout(()=>{transition.style.display="none";$("#ok").style.display="block";$("#ok").style.animation="qfade .8s ease both";},550)},3000);
   }catch(e){
     b.disabled=false;b.textContent="Join LINK";
     const w=$(`[data-k="terms"]`);w.classList.add("bad");$(".err",w).textContent="We could not send your application. Please try again, or WhatsApp "+CONFIG.whatsapp+".";
