@@ -12,15 +12,15 @@
 #qn h2{color:var(--gold);margin-bottom:6px;font-size:clamp(1.5rem,3.5vw,1.9rem)}
 #qn .qsub{color:var(--mute);margin:0 0 26px;font-size:.95rem}
 #qn .qf{margin-bottom:26px}
-#qn label,#qn .q{display:block;font-weight:600;color:#fff;font-size:1rem;margin-bottom:4px}
+#qn label,#qn .q{display:block;font-weight:600;color:var(--text);font-size:1rem;margin-bottom:4px}
 #qn .q b,#qn label b{color:var(--gold)}
 #qn .hint{display:block;font-size:.85rem;color:var(--mute);margin-bottom:10px}
 #qn textarea{min-height:120px;resize:vertical}
 #qn .opts{display:flex;flex-wrap:wrap;gap:10px}
-#qn .opt{cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:11px 18px;background:var(--bg3);color:#fff;font:inherit;font-size:.95rem;transition:all .25s}
+#qn .opt{cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:11px 18px;background:var(--bg3);color:var(--text);font:inherit;font-size:.95rem;transition:all .25s}
 #qn .opt:hover{border-color:var(--gold)}
 #qn .opt:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
-#qn .opt.sel{background:var(--gold);border-color:var(--gold);color:#141414;font-weight:600}
+#qn .opt.sel{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
 #qn .opt.sel::before{content:"\2713\00a0"}
 #qn .stat{display:block;font-size:.85rem;color:var(--gold2);margin-top:10px;min-height:1.3em;opacity:0;transition:opacity .5s}
 #qn .stat.show{opacity:1}
@@ -29,9 +29,9 @@
 #qn .qtag::after{content:" \00d7"}
 #qn input[type=file]{padding:10px 12px}
 #qn .qpv{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);margin-top:12px}
-#qn .err{color:#ffb4a8;font-size:.85rem;margin-top:8px;display:none}
+#qn .err{color:#7b1c1c;font-size:.85rem;margin-top:8px;display:none}
 #qn .qf.bad .err{display:block}
-#qn .qf.bad input,#qn .qf.bad textarea{border-color:#ffb4a8}
+#qn .qf.bad input,#qn .qf.bad textarea{border-color:#7b1c1c}
 #qn .qnav{display:flex;justify-content:space-between;gap:12px;margin-top:30px}
 #qn .btn[disabled]{opacity:.5;cursor:wait}
 #qn .done{display:none;text-align:center;padding:40px 0}
@@ -48,6 +48,7 @@
 </div>
 <div class="bar"><i id="pb"></i></div>
 <div class="crumb"><span id="cs"></span><span id="cp"></span></div>
+<p><b>No upfront fees or financial commitments.</b> Read the <a href="https://www.getlinked.co.za/terms-and-conditions/f-l-a-m-freelancer-terms-and-conditions" target="_blank" rel="noopener">F.L.A.M Freelancer Terms and Conditions</a> and the <a href="https://www.getlinked.co.za/terms-and-conditions/general-terms-and-conditions-of-joining" target="_blank" rel="noopener">General Terms and Conditions of Joining</a>.</p>
 <form id="form" novalidate autocomplete="on"><div id="steps"></div>
 <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 <div class="qnav"><button type="button" class="btn ghost" id="bk">Back</button><button type="button" class="btn" id="nx">Continue</button></div>

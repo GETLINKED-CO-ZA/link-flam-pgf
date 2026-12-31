@@ -107,8 +107,8 @@ const FREELANCERS = [
 const initialsPhoto = (n) =>
   'data:image/svg+xml,' +
   encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <rect width="100" height="100" fill="#262626" />
-    <text x="50" y="62" font-size="38" text-anchor="middle" fill="#e8a923"
+    <rect width="100" height="100" fill="#ece3ca" />
+    <text x="50" y="62" font-size="38" text-anchor="middle" fill="#1b7b61"
       font-family="sans-serif" font-weight="700">
       ${n
         .split(' ')

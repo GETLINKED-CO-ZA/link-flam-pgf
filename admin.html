@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin – LINK F.L.A.M</title><link rel="stylesheet" href="style.css">
+<style>table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}.scroll{overflow-x:auto}button.s{margin:2px;padding:6px 12px}</style></head><body><main class="wrap" style="padding-top:32px;padding-bottom:64px">
+<h1>LINK dashboard</h1>
+<form id="login"><label>Username<input name="u" required></label><label>Password<input name="p" type="password" required></label><button class="btn">Sign in</button></form>
+<p id="msg" role="status"></p><div id="app"></div></main><script src="freelancers.js"></script><script>
+const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let auth=sessionStorage.a,D;
+const api=async body=>{const r=await fetch('/api/admin',{method:body?'POST':'GET',headers:{authorization:auth,'content-type':'application/json'},body:body&&JSON.stringify(body)}),j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const run=async body=>{$('msg').textContent='Working…';try{if(body)await api(body);D=await api();sessionStorage.a=auth;$('login').hidden=true;$('msg').textContent='';draw()}catch(e){$('msg').textContent=e.message}};
+$('login').onsubmit=e=>{e.preventDefault();auth='Basic '+btoa(e.target.u.value+':'+e.target.p.value);run()};
+const btn=(a,id,t)=>`<button class="btn s" data-a="${a}" data-id="${esc(id)}">${t}</button>`;
+const table=(h,rows)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')||'<tr><td colspan="9">Nothing yet</td></tr>'}</table></div>`;
+const info=p=>Object.entries(p.answers||p).map(([k,v])=>`<b>${esc(k)}:</b> ${esc(v)}`).join('<br>');
+function draw(){const P=D.profiles.sort((a,b)=>a.order-b.order),live=P.filter(p=>p.status==='approved'),cats={};live.forEach(p=>cats[p.industry]=(cats[p.industry]||0)+1);
+$('app').innerHTML=`<div class="grid3">${[['Total profiles',P.length],['Awaiting review',P.filter(p=>p.status==='pending').length],['Clients',new Set(D.bookings.map(b=>b.email.toLowerCase())).size],['Bookings',D.bookings.length],['Average rating',live.length?(live.reduce((t,p)=>t+ +p.rating,0)/live.length).toFixed(1):'-']].map(([t,n])=>`<div class="card"><div class="big">${n}</div>${t}</div>`).join('')}</div>
+<p><a class="btn s" href="https://portal.getlinked.co.za/new" target="_blank" rel="noopener">New F.L.A.M portal</a>${btn('csv','','Download profiles')}${btn('import','','Import current freelancers')}</p>
+<h2>Categories</h2><p>${Object.entries(cats).map(([k,n])=>`${esc(k)} (${n})`).join(', ')}</p>
+<h2>Profiles</h2>${table(['Profile','Status','Actions'],P.map(p=>`<tr><td><details><summary>${esc(p.name)}, ${esc(p.industry)}, ${esc(p.rating)}★</summary>${p.photoPath?`<img data-photo="${p.id}" width="120" alt="">`:''}<p>${info(p)}</p></details></td><td>${p.status}</td><td>${btn('up',p.id,'↑')}${btn('down',p.id,'↓')}${btn('approved',p.id,'Approve')}${btn('declined',p.id,'Decline')}${btn('edit',p.id,'Edit')}${btn('delete',p.id,'Delete')}</td></tr>`))}
+<h2>Bookings</h2>${table(['Date','Client','Freelancer','Details'],D.bookings.sort((a,b)=>b.created.localeCompare(a.created)).map(b=>`<tr><td>${esc(b.date)} ${esc(b.time)}</td><td>${esc(b.name)}<br>${esc(b.email)}<br>${esc(b.phone)}</td><td>${esc(b.freelancer_name)}</td><td>${esc(b.brief)}</td></tr>`))}
+<h2>Messages</h2>${table(['Message'],D.messages.sort((a,b)=>b.date.localeCompare(a.date)).map(m=>`<tr><td>${info(m)}</td></tr>`))}`;
+document.querySelectorAll('[data-photo]').forEach(async i=>{const r=await fetch('/api/freelancers?photo='+i.dataset.photo,{headers:{authorization:auth}});if(r.ok)i.src=URL.createObjectURL(await r.blob())})}
+function csv(){const keys=[...new Set(D.profiles.flatMap(p=>Object.keys({...p,...p.answers})))].filter(k=>k!=='answers'),cell=v=>'"'+String(v??'').replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[keys,...D.profiles.map(p=>keys.map(k=>({...p,...p.answers})[k]))].map(r=>r.map(cell).join(',')).join('\n')],{type:'text/csv'}));a.download='flam-profiles.csv';a.click()}
+$('app').onclick=e=>{const {a,id}=e.target.dataset;if(!a)return;const p=D.profiles.find(x=>x.id===id),ids=D.profiles.map(x=>x.id),i=ids.indexOf(id),j=a==='up'?i-1:i+1;
+if(a==='csv')csv();else if(a==='import')run({action:'import',items:FREELANCERS.filter(f=>f.id!=='template')});
+else if(a==='up'||a==='down'){if(ids[j]){[ids[i],ids[j]]=[ids[j],ids[i]];run({action:'order',items:ids})}}
+else if(a==='delete'){if(confirm('Delete '+p.name+' permanently?'))run({action:a,id})}
+else if(a==='edit'){const data={};for(const k of ['name','industry','bio','location','rating']){const v=prompt(k,p[k]);if(v===null)return;data[k]=k==='rating'?Math.min(5,Math.max(1,Math.round(v)||5)):v}data.remote=confirm('Works remotely? OK = Remote, Cancel = On-site');run({action:'update',id,data})}
+else if(confirm(a+' '+p.name+'? An email is sent if the status changes.'))run({action:'update',id,data:{status:a}})};
+if(auth)run();
+</script></body></html>

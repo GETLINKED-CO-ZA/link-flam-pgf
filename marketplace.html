@@ -29,11 +29,13 @@
 <footer id="site-footer"></footer><script src="app.js"></script><script src="extras.js"></script>
 <script>
 const $=id=>document.getElementById(id),grid=$('grid'),dlg=$('dlg'),bk=$('bk');
-[...new Set(FREELANCERS.filter(f=>f.id!=='template').map(f=>f.industry))].sort().forEach(i=>$('fi').add(new Option(i,i)));
+const industries=()=>[...new Set(FREELANCERS.filter(f=>f.id!=='template').map(f=>f.industry))].sort().forEach(i=>$('fi').add(new Option(i,i)));
 const stars=n=>`<span class="stars" role="img" aria-label="${n} out of 5 stars">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`;
 const photo=f=>f.photo||initialsPhoto(f.name);
 
-function card(f,n){
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function card(raw,n){
+ const f=Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,typeof v==='string'?esc(v):v]));
  const tpl=f.id==='template';
  const tag=tpl?'a':'button';
  const attrs=tpl?'href="get-listed.html"':`data-id="${f.id}"`;
@@ -59,5 +61,5 @@ $('cl').onclick=()=>dlg.close();
 $('x').onclick=()=>dlg.close();
 dlg.onclick=e=>{if(e.target===dlg)dlg.close();};
 bk.onsubmit=e=>{e.preventDefault();submitForm(bk,'/api/booking','Request sent. Check your inbox for a confirmation. LINK will contact the freelancer and get back to you shortly.');};
-render();
+fetch('/api/freelancers').then(r=>r.ok?r.json():null).catch(()=>null).then(list=>{if(list)FREELANCERS.splice(0,FREELANCERS.length,...list,...FREELANCERS.filter(f=>f.id==='template'));industries();render();});
 </script></body></html>
