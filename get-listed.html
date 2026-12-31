@@ -40,6 +40,19 @@
 #qn .qfoot a{color:var(--gold)}
 @media(max-width:520px){#qn .opt{padding:12px 16px}#qn .qnav{flex-direction:column-reverse}#qn .btn{width:100%;text-align:center}}
 @media(prefers-reduced-motion:reduce){#qn *{animation:none!important;transition:none!important}}
+#qn .price-picker{background:#f8f3e7;border:1px solid var(--line);border-radius:18px;padding:18px}
+#qn .price-readout{font:700 1.7rem 'Bricolage Grotesque',sans-serif;color:var(--gold2);margin-bottom:12px}
+#qn input[type=range]{padding:0;border:0;background:transparent;accent-color:#1b7b61;cursor:grab}
+#qn .price-ticks{display:flex;justify-content:space-between;font-size:.78rem;color:var(--mute);margin:5px 0 18px}
+#qn .price-custom{border-radius:12px;background:#e5f2e9;border:1px solid #1b7b61;color:#145b43;box-shadow:0 0 0 rgba(27,123,97,0);transition:box-shadow .3s,transform .3s,background .3s}
+#qn .price-custom:hover,#qn .price-custom.sel{background:#1b7b61;color:#fff;box-shadow:0 0 18px rgba(27,123,97,.42),0 0 34px rgba(27,123,97,.18);transform:translateY(-1px)}
+#qn .opt{transition:background .28s ease,border-color .28s ease,box-shadow .28s ease,transform .28s ease}
+#qn .opt.sel{background:#1b7b61;border-color:#1b7b61;box-shadow:0 0 14px rgba(27,123,97,.4),0 0 28px rgba(27,123,97,.14);transform:translateY(-1px)}
+#qn .qf[data-k="understand"] .q,#qn .qf[data-k="understand"] .hint{text-align:left}
+#qn .qf[data-k="understand"] .opts{justify-content:flex-start;text-align:left}
+#qn .qf[data-k="understand"] .opt{text-align:left;justify-content:flex-start;border-radius:13px}
+#qn .qf[data-k="understand"]{text-align:left}
+#qn .qf[data-k="document"] input{background:#fffdf8}
 </style></head><body><header class="site" id="site-header"></header>
 <main><div id="qn">
 <div class="qhead">
@@ -77,16 +90,17 @@ const S=[
  {k:"phone",l:"Contact number",type:"tel",req:1,ac:"tel"},
  {k:"email",l:"Email address",type:"email",req:1,ac:"email"},
  {k:"city",l:"Which city do you live in?",h:"Please do not share your residential address. Stay safe.",type:"text",req:1},
- {k:"contact",l:"Preferred method of contact",type:"one",o:["Email","WhatsApp","Call"],req:1}]},
+ {k:"contact",l:"Preferred method of contact",h:"Choose every method you are comfortable with.",type:"many",o:["Email","WhatsApp","Call"],req:1}]},
 {t:"Your professional profile",s:"This shows how your services will be presented to clients.",f:[
  {k:"photo",l:"Profile photo",h:"A clear, friendly photo of your face. Not a logo, and not a group photo. JPG or PNG, max 3 MB.",type:"file",req:1},
  {k:"skill",l:"Primary skill or service you offer",h:"For example: your title, your achievements, and what you want to do.",type:"text",req:1},
  {k:"skills",l:"Additional skills (optional)",h:"Type a skill and press Enter. Tap a skill to remove it.",type:"tags"},
  {k:"bio",l:"Brief professional bio",h:"Who you are, your experience, and what drives your work.",type:"area",req:1},
- {k:"links",l:"Show us some of your work (optional)",h:"Website, portfolio, Facebook or other links.",type:"text"}]},
+ {k:"links",l:"Show us some of your work (optional)",h:"Website, portfolio, Facebook or other links.",type:"text"},
+ {k:"document",l:"Upload supporting document (PDF, optional)",h:"Attach a portfolio, CV, qualifications or project document. PDF only, maximum 10 MB.",type:"pdf"}]},
 {t:"Pricing",s:"You set your own prices. LINK does not set them for you.",f:[
  {k:"pricing",l:"How do you prefer to price your services?",type:"one",o:["Per hour","Per day","Per project / per gig","Depends on the job"],req:1},
- {k:"range",l:"Your typical price range (estimate)",type:"one",o:["R100 - R300","R300 - R500","R500 - R1000","R1000 - R2500","R2500+"],req:1},
+ {k:"range",l:"Your typical pricing (estimate)",h:"Move in R100 intervals, or choose Custom if your pricing varies. Custom is recommended when you prefer to quote per project.",type:"price",req:1},
  {k:"negotiable",l:"Are you open to negotiating your rate?",type:"one",o:["Yes","No"],req:1}]},
 {t:"Availability",s:"LINK does not assign work. Your availability helps match you with suitable opportunities.",f:[
  {k:"hours",l:"How available are you per week?",type:"one",o:["1-5 hours","6-10 hours","20-30 hours","Flexible / On-demand"],req:1},
@@ -97,7 +111,7 @@ const S=[
 {t:"How LINK works",s:"Please confirm that you understand the structure.",f:[
  {k:"market",l:"Do you understand that LINK is a marketplace platform and not an employer?",type:"one",o:["Yes","No"],req:1,must:"Yes"},
  {k:"understand",l:"Do you understand the following?",h:"Select all that apply.",type:"many",o:["I operate as an independent service provider","Work opportunities are not guaranteed","I am responsible for my own pricing and services","Clients choose whether to book my services"],req:1,all:1},
- {k:"payment",l:"Payment structure",h:"You set your own pricing. LINK applies a service fee per booking (standard jobs). High-value bookings may include a small additional percentage fee. You receive the balance after fees, after successful service completion.",type:"one",o:["Yes, I accept","No"],req:1,must:"Yes, I accept"},
+ {k:"payment",l:"Payment structure",h:"You receive 100% of the price you quote. LINK adds a transparent 20% service fee on top of your quoted price, paid by the client. The service fee is not deducted from your payment.",type:"one",o:["Yes, I accept","No"],req:1,must:"Yes, I accept"},
  {k:"withhold",l:"Do you understand that LINK may delay or withhold payment in cases of disputes, incomplete work or quality concerns?",type:"one",o:["Yes","No"],req:1,must:"Yes"},
  {k:"professional",l:"Do you agree to operate professionally and represent LINK responsibly?",type:"one",o:["Yes","No"],req:1,must:"Yes"}]},
 {t:"Equipment",s:"You are responsible for your own tools and equipment unless otherwise agreed.",f:[
@@ -139,10 +153,10 @@ function build(){
         if(f.h)w.append(el("span","hint",esc(f.h)));
         const i=el("input");i.type=f.type;i.id=id;i.name=f.k;if(f.ac)i.autocomplete=f.ac;
         i.oninput=()=>{A[f.k]=i.value.trim();w.classList.remove("bad")};w.append(i);
-      }else if(f.type==="file"){
+      }else if(f.type==="file"||f.type==="pdf"){
         w.append(el("label","",esc(f.l)+(f.req?' <b>*</b>':"")));w.lastChild.htmlFor=id;
         if(f.h)w.append(el("span","hint",esc(f.h)));
-        const i=el("input");i.type="file";i.id=id;i.name=f.k;i.accept="image/*";
+        const i=el("input");i.type="file";i.id=id;i.name=f.k;i.accept=f.type==="pdf"?".pdf,application/pdf":"image/*";
         const pv=el("img","qpv");pv.alt="Photo preview";pv.style.display="none";
         i.onchange=()=>{const fl=i.files[0];A[f.k]=fl||null;w.classList.remove("bad");
           if(pv.src&&pv.src.startsWith("blob:"))URL.revokeObjectURL(pv.src);
@@ -152,6 +166,24 @@ function build(){
         w.append(el("label","",esc(f.l)+(f.req?' <b>*</b>':"")));w.lastChild.htmlFor=id;
         if(f.h)w.append(el("span","hint",esc(f.h)));
         const t=el("textarea");t.id=id;t.name=f.k;t.oninput=()=>{A[f.k]=t.value.trim();w.classList.remove("bad")};w.append(t);
+      }else if(f.type==="price"){
+        w.append(el("label","",esc(f.l)+(f.req?' <b>*</b>':"")));w.lastChild.htmlFor=id;
+        if(f.h)w.append(el("span","hint",esc(f.h)));
+        A[f.k]={mode:"range",value:1000};
+        const wrap=el("div","price-picker");
+        const read=el("div","price-readout","R1,000");
+        const range=el("input");range.type="range";range.min="100";range.max="20000";range.step="100";range.value="1000";range.setAttribute("aria-label","Typical price in R100 intervals");
+        const ticks=el("div","price-ticks","R100 <span>R10,000+</span>");
+        const custom=el("button","opt price-custom","Custom pricing · Recommended");custom.type="button";
+        const customInput=el("input");customInput.type="text";customInput.placeholder="Describe your custom pricing (e.g. quote per project)";customInput.style.display="none";
+        const sliderAgain=el("button","opt","Use R100 slider instead");sliderAgain.type="button";sliderAgain.style.display="none";
+        sliderAgain.onclick=()=>{range.disabled=false;custom.classList.remove("sel");customInput.style.display="none";sliderAgain.style.display="none";update()};
+        const update=()=>{A[f.k]={mode:"range",value:+range.value};read.textContent="R"+(+range.value).toLocaleString("en-ZA");custom.classList.remove("sel");customInput.style.display="none";w.classList.remove("bad")};
+        range.oninput=update;
+        custom.onclick=()=>{A[f.k]={mode:"custom",value:customInput.value.trim()};custom.classList.add("sel");customInput.style.display="block";sliderAgain.style.display="inline-block";range.disabled=true;read.textContent="Custom pricing";w.classList.remove("bad")};
+        range.oninput=()=>{range.disabled=false;update()};
+        customInput.oninput=()=>{A[f.k]={mode:"custom",value:customInput.value.trim()};w.classList.remove("bad")};
+        wrap.append(read,range,ticks,custom,customInput,sliderAgain);w.append(wrap);
       }else if(f.type==="tags"){
         w.append(el("label","",esc(f.l)));w.lastChild.htmlFor=id;
         w.append(el("span","hint",esc(f.h)));
@@ -189,6 +221,12 @@ function build(){
 
 function ok(f){
   const v=A[f.k];
+  if(f.type==="pdf"){
+    if(!v)return"";
+    if(v.type!=="application/pdf"&&!v.name.toLowerCase().endsWith(".pdf"))return"Please upload a PDF document.";
+    if(v.size>10*MB)return"Your PDF is larger than 10 MB. Please choose a smaller file.";
+    return"";
+  }
   if(!f.req)return"";
   if(f.type==="file"){
     if(!v)return"A profile photo is required.";
@@ -236,7 +274,7 @@ async function send(){
   try{
     if($(".hp input").value){b.disabled=false;b.textContent="Join LINK";return}
     const fd=new FormData();
-    Object.keys(A).forEach(k=>{const v=A[k];if(v instanceof File)fd.append(k,v);else if(Array.isArray(v))fd.append(k,JSON.stringify(v));else fd.append(k,v==null?"":v)});
+    Object.keys(A).forEach(k=>{const v=A[k];if(v instanceof File)fd.append(k,v);else if(Array.isArray(v)|| (v&&typeof v==="object"))fd.append(k,JSON.stringify(v));else fd.append(k,v==null?"":v)});
     fd.append("submittedAt",new Date().toISOString());
     fd.append("website",$(".hp input").value);
     const r=await fetch(CONFIG.endpoint,{method:"POST",body:fd});
