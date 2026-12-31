@@ -1,5 +1,31 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin – LINK F.L.A.M</title><link rel="stylesheet" href="style.css">
-<style>table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}.scroll{overflow-x:auto}button.s{margin:2px;padding:6px 12px}</style></head><body><main class="wrap" style="padding-top:32px;padding-bottom:64px">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+main{padding-top:32px;padding-bottom:64px;overflow-wrap:anywhere}
+h1{font-size:clamp(2rem,5vw,3rem);margin-bottom:24px}
+h2{font-size:1.6rem;margin:44px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#login{max-width:400px;margin:0 auto;display:grid;gap:12px;background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:28px}
+#login[hidden]{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.stats .card{padding:20px;text-align:center;border-radius:18px}.big{font-size:2.4rem;margin-bottom:6px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn.s{padding:7px 14px;font-size:.85rem}
+.quiet{background:transparent;color:var(--text);border:1px solid var(--line)}.quiet:hover{background:var(--bg3)}
+.tag{margin-bottom:6px}
+.fcard.adm{flex-direction:column;align-items:stretch;justify-content:space-between;cursor:default;min-width:0;animation:none}
+.fcard.adm:hover{transform:none}
+.adm div{padding:0}
+.head{display:flex;gap:18px;align-items:flex-start}
+.fcard.adm img{width:96px;height:96px}
+.status{display:inline-block;margin-left:10px;font-size:.8rem;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--bg3);text-transform:capitalize}
+.status.approved{background:#e3f0e9;color:var(--gold)}.status.declined{background:#f6e1dc;color:var(--gold2)}
+.adm .actions{display:flex;flex-wrap:wrap;gap:6px;padding-top:14px;border-top:1px solid var(--line)}
+summary{cursor:pointer;color:var(--gold);font-weight:600;font-size:.9rem}
+dl{font-size:.88rem;margin-top:8px}dt{color:var(--mute);font-size:.8rem;margin-top:8px}dd{white-space:pre-wrap}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.list .card{min-width:0;padding:22px;border-radius:18px}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr}.fcard.adm{flex-direction:column;text-align:left;padding:18px}.fcard.adm img{width:72px;height:72px;align-self:flex-start}}
+</style></head><body><img class="bgmark" src="logo-gold.png" alt="" aria-hidden="true"><main class="wrap">
 <h1>LINK dashboard</h1>
 <form id="login"><label>Username<input name="u" required></label><label>Password<input name="p" type="password" required></label><button class="btn">Sign in</button></form>
 <p id="msg" role="status"></p><div id="app"></div></main><script src="freelancers.js"></script><script>
@@ -8,16 +34,21 @@ let auth=sessionStorage.a,D;
 const api=async body=>{const r=await fetch('/api/admin',{method:body?'POST':'GET',headers:{authorization:auth,'content-type':'application/json'},body:body&&JSON.stringify(body)}),j=await r.json();if(!r.ok)throw Error(j.error);return j};
 const run=async body=>{$('msg').textContent='Working…';try{if(body)await api(body);D=await api();sessionStorage.a=auth;$('login').hidden=true;$('msg').textContent='';draw()}catch(e){$('msg').textContent=e.message}};
 $('login').onsubmit=e=>{e.preventDefault();auth='Basic '+btoa(e.target.u.value+':'+e.target.p.value);run()};
-const btn=(a,id,t)=>`<button class="btn s" data-a="${a}" data-id="${esc(id)}">${t}</button>`;
-const table=(h,rows)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')||'<tr><td colspan="9">Nothing yet</td></tr>'}</table></div>`;
-const info=p=>Object.entries(p.answers||p).map(([k,v])=>`<b>${esc(k)}:</b> ${esc(v)}`).join('<br>');
+const btn=(a,id,t,c='quiet')=>`<button class="btn s ${c}" data-a="${a}" data-id="${esc(id)}">${t}</button>`;
+const HIDE=['id','photo','photoPath','order','status','answers'];
+const info=p=>'<dl>'+Object.entries(p.answers||p).filter(([k])=>!HIDE.includes(k)).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')+'</dl>';
+const list=(rows)=>rows.length?`<div class="list">${rows.join('')}</div>`:'<p>Nothing yet</p>';
+const profile=p=>{const n=Math.min(5,Math.max(0,Math.round(p.rating)||0));return `<article class="fcard adm"><div class="head"><div class="info"><h3>${esc(p.name)}</h3><span class="tag">${esc(p.industry)}</span><span class="tag">${p.remote?'Remote':'On-site'}</span><p>${esc(p.bio)}</p><span class="stars" role="img" aria-label="${n} out of 5 stars">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span><span class="status ${esc(p.status)}">${esc(p.status)}</span></div>
+<img alt="" ${p.photoPath?`data-photo="${esc(p.id)}" `:''}src="${esc(p.photo||initialsPhoto(String(p.name||'?')))}"></div>
+<details><summary>All details</summary>${info(p)}</details>
+<div class="actions">${p.status!=='approved'?btn('approved',p.id,'Approve',''):''}${p.status!=='declined'?btn('declined',p.id,'Decline'):''}${btn('edit',p.id,'Edit')}${btn('up',p.id,'↑ Move up')}${btn('down',p.id,'↓ Move down')}${btn('delete',p.id,'Delete')}</div></article>`};
 function draw(){const P=D.profiles.sort((a,b)=>a.order-b.order),live=P.filter(p=>p.status==='approved'),cats={};live.forEach(p=>cats[p.industry]=(cats[p.industry]||0)+1);
-$('app').innerHTML=`<div class="grid3">${[['Total profiles',P.length],['Awaiting review',P.filter(p=>p.status==='pending').length],['Clients',new Set(D.bookings.map(b=>b.email.toLowerCase())).size],['Bookings',D.bookings.length],['Average rating',live.length?(live.reduce((t,p)=>t+ +p.rating,0)/live.length).toFixed(1):'-']].map(([t,n])=>`<div class="card"><div class="big">${n}</div>${t}</div>`).join('')}</div>
-<p><a class="btn s" href="https://portal.getlinked.co.za/new" target="_blank" rel="noopener">New F.L.A.M portal</a>${btn('csv','','Download profiles')}${btn('import','','Import current freelancers')}</p>
-<h2>Categories</h2><p>${Object.entries(cats).map(([k,n])=>`${esc(k)} (${n})`).join(', ')}</p>
-<h2>Profiles</h2>${table(['Profile','Status','Actions'],P.map(p=>`<tr><td><details><summary>${esc(p.name)}, ${esc(p.industry)}, ${esc(p.rating)}★</summary>${p.photoPath?`<img data-photo="${p.id}" width="120" alt="">`:''}<p>${info(p)}</p></details></td><td>${p.status}</td><td>${btn('up',p.id,'↑')}${btn('down',p.id,'↓')}${btn('approved',p.id,'Approve')}${btn('declined',p.id,'Decline')}${btn('edit',p.id,'Edit')}${btn('delete',p.id,'Delete')}</td></tr>`))}
-<h2>Bookings</h2>${table(['Date','Client','Freelancer','Details'],D.bookings.sort((a,b)=>b.created.localeCompare(a.created)).map(b=>`<tr><td>${esc(b.date)} ${esc(b.time)}</td><td>${esc(b.name)}<br>${esc(b.email)}<br>${esc(b.phone)}</td><td>${esc(b.freelancer_name)}</td><td>${esc(b.brief)}</td></tr>`))}
-<h2>Messages</h2>${table(['Message'],D.messages.sort((a,b)=>b.date.localeCompare(a.date)).map(m=>`<tr><td>${info(m)}</td></tr>`))}`;
+$('app').innerHTML=`<div class="stats">${[['Total profiles',P.length],['Awaiting review',P.filter(p=>p.status==='pending').length],['Clients',new Set(D.bookings.map(b=>b.email.toLowerCase())).size],['Bookings',D.bookings.length],['Average rating',live.length?(live.reduce((t,p)=>t+ +p.rating,0)/live.length).toFixed(1):'-']].map(([t,n])=>`<div class="card"><div class="big">${n}</div>${t}</div>`).join('')}</div>
+<div class="bar"><a class="btn s" href="https://portal.getlinked.co.za/new" target="_blank" rel="noopener">New F.L.A.M portal</a>${btn('csv','','Download profiles')}${btn('import','','Import current freelancers')}</div>
+<h2>Categories</h2><div>${Object.entries(cats).map(([k,n])=>`<span class="tag">${esc(k)} (${n})</span>`).join('')}</div>
+<h2>Profiles</h2>${P.length?`<div class="fgrid">${P.map(profile).join('')}</div>`:'<p>Nothing yet</p>'}
+<h2>Bookings</h2>${list(D.bookings.sort((a,b)=>b.created.localeCompare(a.created)).map(b=>`<article class="card"><h3>${esc(b.freelancer_name)}</h3><span class="tag">${esc(b.date)} ${esc(b.time)}</span><p><b>${esc(b.name)}</b><br>${esc(b.email)}<br>${esc(b.phone)}</p><p style="margin-top:10px;white-space:pre-wrap">${esc(b.brief)}</p></article>`))}
+<h2>Messages</h2>${list(D.messages.sort((a,b)=>b.date.localeCompare(a.date)).map(m=>`<article class="card">${info(m)}</article>`))}`;
 document.querySelectorAll('[data-photo]').forEach(async i=>{const r=await fetch('/api/freelancers?photo='+i.dataset.photo,{headers:{authorization:auth}});if(r.ok)i.src=URL.createObjectURL(await r.blob())})}
 function csv(){const keys=[...new Set(D.profiles.flatMap(p=>Object.keys({...p,...p.answers})))].filter(k=>k!=='answers'),cell=v=>'"'+String(v??'').replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[keys,...D.profiles.map(p=>keys.map(k=>({...p,...p.answers})[k]))].map(r=>r.map(cell).join(',')).join('\n')],{type:'text/csv'}));a.download='flam-profiles.csv';a.click()}
 $('app').onclick=e=>{const {a,id}=e.target.dataset;if(!a)return;const p=D.profiles.find(x=>x.id===id),ids=D.profiles.map(x=>x.id),i=ids.indexOf(id),j=a==='up'?i-1:i+1;
