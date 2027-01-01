@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Join LINK F.L.A.M | Professional sign-up</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Join LINK F.L.A.M | Professional sign-up</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
 <style>
 #qn{max-width:720px;margin:0 auto;padding:clamp(24px,5vw,56px) 22px 70px}
 #qn .qhead{text-align:center;margin-bottom:30px}
@@ -102,12 +102,12 @@ const S=[
  {k:"city",l:"Which city do you live in?",h:"Please do not share your residential address. Stay safe.",type:"text",req:1},
  {k:"contact",l:"Preferred method of contact",h:"Choose every method you are comfortable with.",type:"many",o:["Email","WhatsApp","Call"],req:1}]},
 {t:"Your professional profile",s:"This shows how your services will be presented to clients.",f:[
- {k:"photo",l:"Profile photo",h:"A clear, friendly photo of your face. Not a logo, and not a group photo. JPG or PNG, max 3 MB.",type:"file",req:1},
+ {k:"photo",l:"Profile photo",h:"A clear, friendly photo of your face. Not a logo, and not a group photo. JPG or PNG, max 2 MB.",type:"file",req:1},
  {k:"skill",l:"Primary skill or service you offer",h:"For example: your title, your achievements, and what you want to do.",type:"text",req:1},
  {k:"skills",l:"Additional skills (optional)",h:"Type a skill and press Enter. Tap a skill to remove it.",type:"tags"},
  {k:"bio",l:"Brief professional bio",h:"Who you are, your experience, and what drives your work.",type:"area",req:1},
  {k:"links",l:"Show us some of your work (optional)",h:"Website, portfolio, Facebook or other links.",type:"text"},
- {k:"document",l:"Upload supporting document (PDF, optional)",h:"Attach a portfolio, CV, qualifications or project document. PDF only, maximum 10 MB.",type:"pdf"}]},
+ {k:"document",l:"Upload supporting document (PDF, optional)",h:"Attach a portfolio, CV, qualifications or project document. PDF only, maximum 2 MB.",type:"pdf"}]},
 {t:"Pricing",s:"You set your own prices. LINK does not set them for you.",f:[
  {k:"pricing",l:"How do you prefer to price your services?",type:"one",o:["Per hour","Per day","Per project / per gig","Depends on the job"],req:1},
  {k:"range",l:"Your typical pricing (estimate)",h:"Move in R100 intervals, or choose Custom if your pricing varies. Custom is recommended when you prefer to quote per project.",type:"price",req:1},
@@ -166,7 +166,7 @@ function build(){
       }else if(f.type==="file"||f.type==="pdf"){
         w.append(el("label","",esc(f.l)+(f.req?' <b>*</b>':"")));w.lastChild.htmlFor=id;
         if(f.h)w.append(el("span","hint",esc(f.h)));
-        const i=el("input");i.type="file";i.id=id;i.name=f.k;i.accept=f.type==="pdf"?".pdf,application/pdf":"image/*";
+        const i=el("input");i.type="file";i.id=id;i.name=f.k;i.accept=f.type==="pdf"?".pdf,application/pdf":"image/jpeg,image/png,image/webp";
         const pv=el("img","qpv");pv.alt="Photo preview";pv.style.display="none";
         i.onchange=()=>{const fl=i.files[0];A[f.k]=fl||null;w.classList.remove("bad");
           if(pv.src&&pv.src.startsWith("blob:"))URL.revokeObjectURL(pv.src);
@@ -241,14 +241,14 @@ function ok(f){
   if(f.type==="pdf"){
     if(!v)return"";
     if(v.type!=="application/pdf"&&!v.name.toLowerCase().endsWith(".pdf"))return"Please upload a PDF document.";
-    if(v.size>10*MB)return"Your PDF is larger than 10 MB. Please choose a smaller file.";
+    if(v.size>2*MB)return"Your PDF is larger than 2 MB. Please choose a smaller file.";
     return"";
   }
   if(!f.req)return"";
   if(f.type==="file"){
     if(!v)return"A profile photo is required.";
     if(!v.type.startsWith("image/"))return"Please upload an image file (JPG or PNG).";
-    if(v.size>3*MB)return"Your photo is over 3 MB. Please choose a smaller image.";
+    if(v.size>2*MB)return"Your photo is over 2 MB. Please choose a smaller image.";
     return"";
   }
   if(f.type==="many"){

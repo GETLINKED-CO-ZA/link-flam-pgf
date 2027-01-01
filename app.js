@@ -5,7 +5,7 @@ document.getElementById('site-header').innerHTML=`<div class="wrap"><a class="lo
 document.getElementById('site-footer').innerHTML=`<div class="wrap"><span>LINK F.L.A.M is operated by GET LINK PTY LTD · <a href="https://www.getlinked.co.za">www.getlinked.co.za</a></span><span>Advance Your World</span></div>`;
 
 // Posts a form to a Vercel serverless function that relays it through Brevo.
-// Endpoints: /api/booking and /api/apply (see README note in chat).
+// Endpoints: /api/booking and /api/submit (see README note in chat).
 async function submitForm(form,endpoint,okText){
   const msg=form.querySelector('.msg'),btn=form.querySelector('button[type=submit]');
   btn.disabled=true;msg.className='msg';
