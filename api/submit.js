@@ -1,4 +1,5 @@
 const tooMany = require('./_formlimit');
+const firstName = require('./_firstname');
 const { parse, branded, sendMail, row, table, esc, fs } = require('./_lib');
 const s = require('./_store');
 
@@ -77,7 +78,7 @@ const handler = async (req, res) => {
     await sendMail({
       to: f.email,
       subject: 'Your LINK F.L.A.M application is in review',
-      html: branded('Thank you',
+      html: branded(`Thanks, ${firstName(f.name)}`,
         '<p>We have received your application and will contact you by your preferred method.</p><p>Remember: you set your own prices and operate as an independent service provider.</p>')
     });
     res.status(200).json({ ok: true });

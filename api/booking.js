@@ -1,4 +1,5 @@
 const tooMany = require('./_formlimit');
+const firstName = require('./_firstname');
 const { parse, branded, sendMail, row, table } = require('./_lib');
 const s = require('./_store');
 
@@ -46,7 +47,7 @@ module.exports = async (req, res) => {
     await sendMail({
       to: f.email,
       subject: 'We received your LINK F.L.A.M booking request',
-      html: branded('Thank you', '<p>We have your booking request. LINK will confirm availability and then connect you.</p>')
+      html: branded(`Thanks, ${firstName(f.name)}`, '<p>We have your booking request. LINK will confirm availability and then connect you.</p>')
     });
     res.status(200).json({ ok: true });
   } catch (e) {
