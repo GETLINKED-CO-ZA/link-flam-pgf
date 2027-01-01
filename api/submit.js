@@ -72,12 +72,12 @@ const handler = async (req, res) => {
       row('Required confirmations completed', confirmationsComplete ? 'YES' : 'NO')
     ]);
     const adminUrl = `https://${req.headers.host}/admin`;
-    const adminEmail = branded('New application to review', `<p><strong>${esc(f.name)}</strong> has submitted a LINK F.L.A.M application.</p>${overview}<p style="margin:26px 0"><a href="${adminUrl}" style="display:inline-block;background:#1b7b61;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:9px">Open LINK Admin Dashboard</a></p><p style="font-size:13px;color:#706b60">Discover more about LINK: <a href="https://www.getlinked.co.za" style="color:#1b7b61">www.getlinked.co.za</a></p>`);
+    const adminEmail = branded('New application to review', `<p><strong>${esc(f.name)}</strong> has submitted a LINK F.L.A.M application.</p>${overview}<p style="margin:26px 0"><a href="${adminUrl}" style="display:inline-block;background:#7b1c1c;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:9px">Open LINK Admin Dashboard</a></p><p style="font-size:13px;color:#706b60">Discover more about LINK: <a href="https://www.getlinked.co.za" style="color:#7b1c1c">www.getlinked.co.za</a></p>`);
     await sendMail({ to: process.env.LINK_EMAIL, replyTo: f.email, subject: `New LINK F.L.A.M application: ${f.name}`, html: adminEmail });
     await sendMail({
       to: f.email,
       subject: 'Your LINK F.L.A.M application is in review',
-      html: branded(`Thanks, ${esc(String(f.name).split(' ')[0])}`,
+      html: branded(`Thanks, ${String(f.name).split(' ')[0]}`,
         '<p>We have received your application and will contact you by your preferred method.</p><p>Remember: you set your own prices and operate as an independent service provider.</p>')
     });
     res.status(200).json({ ok: true });
