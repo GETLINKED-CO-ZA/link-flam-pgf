@@ -1,6 +1,8 @@
+const tooMany = require('./_formlimit');
 const { parse, branded, sendMail, row, table } = require('./_lib'), s = require('./_store');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
+  if (await tooMany(req, 'contact')) return res.status(429).json({ error: 'Too many requests. Please try again later.' });
   try {
     const { fields: f } = await parse(req);
     if (f.website) return res.json({ ok: true });

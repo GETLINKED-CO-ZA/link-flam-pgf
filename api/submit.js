@@ -1,3 +1,4 @@
+const tooMany = require('./_formlimit');
 const { parse, branded, sendMail, row, table, esc, fs } = require('./_lib');
 const s = require('./_store');
 
@@ -21,6 +22,7 @@ const ARRAYS = ['skills', 'why', 'understand', 'terms', 'contact'];
 
 const handler = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
+  if (await tooMany(req, 'submit')) return res.status(429).json({ error: 'Too many requests. Please try again later.' });
   try {
     const { fields: f, files } = await parse(req);
     // Spam trap
@@ -29,16 +31,14 @@ const handler = async (req, res) => {
     try { if (f.range) f.range = JSON.parse(f.range); } catch (e) { /* preserve legacy range text */ }
     if (!f.name || !f.display || !f.email || !/^\S+@\S+\.\S+$/.test(f.email)) return res.status(400).json({ error: 'Missing fields' });
     f.email = String(f.email).trim().toLowerCase();
-    if (f.email !== 'movasocialsa@gmail.com') {
-      const existing = await s.all('profiles/');
-      if (existing.some(p => String(p.email || '').trim().toLowerCase() === f.email)) {
-        return res.status(409).json({ error: 'Whoops, you already have a profile with this email.' });
-      }
+    const existing = await s.all('profiles/');
+    if (existing.some(p => String(p.email || '').trim().toLowerCase() === f.email)) {
+      return res.status(409).json({ error: 'Whoops, you already have a profile with this email.' });
     }
     if (COMPANY.test(f.display)) return res.status(400).json({ error: 'Display name must be an individual' });
 
     const photo = files.photo && files.photo[0];
-    if (!photo || !photo.size || !String(photo.mimetype || '').startsWith('image/')) {
+    if (!photo || !photo.size || !['image/jpeg', 'image/png', 'image/webp'].includes(photo.mimetype)) {
       return res.status(400).json({ error: 'Profile photo required' });
     }
     f.photo = `${photo.originalFilename || 'photo'} (attached)`;
@@ -52,7 +52,7 @@ const handler = async (req, res) => {
       if (document.mimetype !== 'application/pdf' && !String(document.originalFilename || '').toLowerCase().endsWith('.pdf')) {
         return res.status(400).json({ error: 'Supporting document must be a PDF.' });
       }
-      if (document.size > 10 * 1024 * 1024) return res.status(400).json({ error: 'PDF must be 10 MB or smaller.' });
+      if (document.size > 2 * 1024 * 1024) return res.status(400).json({ error: 'PDF must be 2 MB or smaller.' });
       documentPath = `documents/${id}.pdf`;
       await s.save(documentPath, fs.readFileSync(document.filepath), 'application/pdf');
       f.document = `${document.originalFilename || 'supporting-document.pdf'} (PDF attached)`;
@@ -77,7 +77,7 @@ const handler = async (req, res) => {
     await sendMail({
       to: f.email,
       subject: 'Your LINK F.L.A.M application is in review',
-      html: branded(`Thanks, ${String(f.name).split(' ')[0]}`,
+      html: branded('Thank you',
         '<p>We have received your application and will contact you by your preferred method.</p><p>Remember: you set your own prices and operate as an independent service provider.</p>')
     });
     res.status(200).json({ ok: true });

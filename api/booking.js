@@ -1,3 +1,4 @@
+const tooMany = require('./_formlimit');
 const { parse, branded, sendMail, row, table } = require('./_lib');
 const s = require('./_store');
 
@@ -13,6 +14,7 @@ const niceTime = t => (/^\d{2}:\d{2}$/.test(t || '') ? t + ' (South African time
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
+  if (await tooMany(req, 'booking')) return res.status(429).json({ error: 'Too many requests. Please try again later.' });
   try {
     const { fields: f } = await parse(req);
     // Spam trap: real people never fill this hidden field
@@ -40,12 +42,11 @@ module.exports = async (req, res) => {
       subject: `New booking request: ${f.freelancer_name}`,
       html: branded('New booking request', details + '<p>Next: confirm the freelancer is available, then connect them.</p>')
     });
-    // 2. Branded copy to the Seeker
+    // 2. Confirmation to the Seeker: fixed wording only, so the form cannot be used to send spam
     await sendMail({
       to: f.email,
       subject: 'We received your LINK F.L.A.M booking request',
-      html: branded(`Thanks, ${f.name.split(' ')[0]}`,
-        `<p>We have your request for <b style="color:#7b1c1c">${String(f.freelancer_name).replace(/[<>&]/g, '')}</b>. LINK will confirm their availability and then connect you both.</p>${details}`)
+      html: branded('Thank you', '<p>We have your booking request. LINK will confirm availability and then connect you.</p>')
     });
     res.status(200).json({ ok: true });
   } catch (e) {
