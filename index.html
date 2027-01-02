@@ -1,24 +1,67 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LINK F.L.A.M – Advance Your World</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><style>
-.welcome-video{padding-top:22px;padding-bottom:30px}.welcome-video h2{text-align:center}
-.welcome-video-frame{width:min(100%,1180px);margin:0 auto;aspect-ratio:16/9;border-radius:22px;overflow:hidden;box-shadow:0 18px 48px rgba(30,35,30,.15);background:#101314}
-.welcome-video-frame iframe{display:block;width:100%;height:100%;border:0}
-</style></head><body><header class="site" id="site-header"></header>
-<img class="bgmark" src="logo-gold.png" alt="" aria-hidden="true"><main>
-<section class="welcome-video"><div class="wrap"><div class="welcome-video-frame"><iframe src="link-welcomes-2027.html" title="LINK welcomes 2027" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div></div></section>
-<section class="hero"><div class="wrap">
-<h1>THE LINK AUTHORISED NETWORK</h1>
-<p class="slogan">Every professional listed on LINK F.L.A.M has been reviewed and authorised by LINK before publication.</p>
-<div class="choices">
-<a class="choice" href="marketplace.html"><h2>I am a Seeker</h2><p>I am looking to hire talent for a project.</p><span class="go">Browse freelancers</span></a>
-<a class="choice" href="get-listed.html"><h2>I am a Freelancer</h2><p>I want to offer my services and get hired.</p><span class="go">Get listed</span></a>
-</div></div></section>
-<section><div class="wrap">
-<h2>How LINK F.L.A.M works</h2>
-<div class="grid3">
-<div class="card"><div class="big">100%</div><h3>Freelancers keep their rate</h3><p>Whatever a freelancer quotes is what they receive. Nothing is deducted.</p></div>
-<div class="card"><h3>LINK makes the connection</h3><p>A real person at LINK checks availability with the freelancer, then connects you both.</p></div>
-<div class="card"><h3>Every project does good</h3><p>A transparent 20% service fee is added on top of the freelancer’s quoted price and funds the Green Fever Project.</p></div>
-</div>
-<p style="margin-top:28px"><a class="btn ghost" href="about.html">Read more</a></p>
-</div></section></main>
-<footer id="site-footer"></footer><script src="app.js"></script><script src="extras.js"></script></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LINK F.L.A.M – Advance Your World</title><meta name="description" content="Find and book LINK-authorised freelancers. Advance your world."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><header class="site" id="site-header"></header>
+<main><div class="wrap home">
+<div class="vframe"><iframe src="link-welcomes-2027.html" title="LINK welcomes 2027" allow="autoplay"></iframe></div>
+<div class="car" id="car"></div>
+<input id="q" type="search" placeholder="Search freelancers or skills" aria-label="Search freelancers or skills">
+<div id="cats"></div>
+<select id="fl" aria-label="Location"><option value="">Remote or on-site</option><option value="r">Remote</option><option value="l">Local / on-site</option></select>
+<p id="count" class="note" aria-live="polite"></p><div class="tiles" id="grid"></div>
+<p class="center how">Every professional is reviewed by LINK. Freelancers keep 100% of their rate; a transparent 20% service fee is added on top and funds the Green Fever Project. <a href="about.html">How it works</a></p>
+<p class="center"><a class="btn" href="get-listed.html">Get listed as a freelancer</a></p>
+</div></main>
+
+<dialog id="dlg"><button type="button" class="xbtn" id="x" aria-label="Close">&times;</button><form id="bk" method="dialog">
+<div class="who"><img id="dp" alt=""><div><h3 id="dn" style="margin:0"></h3><span id="di" class="note"></span></div></div><p id="db" style="margin-bottom:12px"></p><h3>Book this freelancer</h3>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<input type="hidden" name="freelancer_id"><input type="hidden" name="freelancer_name"><input type="hidden" name="freelancer_industry">
+<div class="two row"><div><label for="b1">Your name</label><input id="b1" name="name" required></div><div><label for="b2">Company (optional)</label><input id="b2" name="company"></div></div>
+<div class="two row"><div><label for="b3">Email</label><input id="b3" name="email" type="email" required></div><div><label for="b4">Phone / WhatsApp</label><input id="b4" name="phone" type="tel" required></div></div>
+<div class="two row"><div><label for="b7">Preferred date</label><input id="b7" name="date" type="date" required></div><div><label for="b8">Preferred time</label><input id="b8" name="time" type="time" step="900" required></div></div>
+<p class="note" style="margin:-6px 0 16px">Times are South African time. LINK will confirm the slot with the freelancer.</p>
+<div class="row"><label for="b5">Project brief</label><textarea id="b5" name="brief" rows="5" required placeholder="What do you need done, and by when?"></textarea></div>
+<p class="note">LINK will confirm availability with the freelancer before connecting you. A transparent 20% service fee is added on top of their quoted rate; the freelancer receives their full quoted amount.</p>
+<div class="consent"><input type="checkbox" id="b6" name="consent" value="yes" required><label for="b6">I agree to GET LINK (PTY) LTD storing and using my details to process this request, as explained in the <a href="privacy.html" target="_blank">Privacy Notice</a>.</label></div>
+<div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap"><button class="btn" type="submit">Send booking request</button><button class="btn ghost" type="button" id="cl">Close</button></div>
+<div class="msg" role="status"></div>
+</form></dialog>
+<script src="freelancers.js"></script>
+<footer id="site-footer"></footer><script src="app.js"></script><script src="extras.js"></script>
+<script>
+const $=id=>document.getElementById(id),dlg=$('dlg'),bk=$('bk');
+const photo=f=>f.photo||initialsPhoto(f.name);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let cat='';
+const tile=f=>{const t=f.id==='template',tag=t?'a':'button';return `<${tag} class="pt" ${t?'href="get-listed.html"':`data-id="${esc(f.id)}"`}><img src="${esc(photo(f))}" alt="" loading="lazy"><b>${esc(f.name)}</b><span>${esc(f.industry)}</span><small>${t?'Get listed':'★'.repeat(+f.rating||0)}</small></${tag}>`};
+const people=()=>FREELANCERS.filter(f=>f.id!=='template');
+function render(){
+ const q=$('q').value.trim().toLowerCase(),l=$('fl').value;
+ const real=people().filter(f=>(!cat||f.industry===cat)&&(!l||(l==='r')===f.remote)&&`${f.name} ${f.industry} ${f.bio} ${f.location}`.toLowerCase().includes(q));
+ $('count').textContent=real.length+(real.length===1?' freelancer':' freelancers');
+ $('grid').innerHTML=real.concat(FREELANCERS.filter(f=>f.id==='template')).map(tile).join('');
+ $('cats').innerHTML=['',...new Set(people().map(f=>f.industry))].map(i=>`<button type="button" data-cat="${esc(i)}" aria-pressed="${i===cat}">${esc(i||'All')}</button>`).join('');
+}
+$('q').oninput=render;$('fl').onchange=render;
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.cat;render()}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+$('grid').onclick=$('car').onclick=e=>{const c=e.target.closest('button.pt');if(!c)return;const f=FREELANCERS.find(x=>x.id===c.dataset.id);
+ $('dp').src=photo(f);$('dp').alt=f.name;$('dn').textContent='Book '+f.name;$('di').textContent=f.industry+' · '+f.location+' · '+(f.remote?'Remote':'On-site');$('db').textContent=f.bio;
+ bk.freelancer_id.value=f.id;bk.freelancer_name.value=f.name;bk.freelancer_industry.value=f.industry;bk.querySelector('.msg').className='msg';bk.elements.date.min=today();dlg.showModal();history.pushState({p:1},'');bk.scrollTop=0;};
+$('cl').onclick=()=>dlg.close();
+$('x').onclick=()=>dlg.close();
+dlg.onclick=e=>{if(e.target===dlg)dlg.close();};
+bk.onsubmit=e=>{e.preventDefault();submitForm(bk,'/api/booking','Request sent. Check your inbox for a confirmation. LINK will contact the freelancer and get back to you shortly.');};
+dlg.onclose=()=>{if(history.state?.p)history.back()};
+addEventListener('popstate',()=>dlg.close());
+const car=$('car');let hold=0,pos=0;
+['pointerdown','pointermove','touchmove','wheel'].forEach(v=>car.addEventListener(v,()=>hold=Date.now()+2000,{passive:true}));
+setInterval(()=>{const half=car.scrollWidth/2;if(dlg.open||Date.now()<hold||half<=car.clientWidth||matchMedia('(prefers-reduced-motion:reduce)').matches){pos=car.scrollLeft;return}pos=(pos+1)%(half+7);car.scrollLeft=pos},45);
+fetch('/api/freelancers').then(r=>r.ok?r.json():null).catch(()=>null).then(list=>{if(list)FREELANCERS.splice(0,FREELANCERS.length,...list,...FREELANCERS.filter(f=>f.id==='template'));const h=people().slice(0,8).map(tile).join('');car.innerHTML=h+h;render()});
+const seen=()=>{try{return sessionStorage.flamPop}catch{}};
+if(!seen())fetch('/api/freelancers?popup=1').then(r=>r.json()).then(c=>{if(!c.on)return;setTimeout(()=>{if(dlg.open)return;
+const d=document.createElement('div');d.id='pop';d.setAttribute('role','dialog');d.setAttribute('aria-label','Announcement');
+d.innerHTML='<button type="button" class="xbtn" aria-label="Close">&times;</button><h2></h2><p></p><form><input type="email" name="email" placeholder="Your email" aria-label="Your email" required><input type="hidden" name="join" value="1"><button class="btn"></button><p class="note">By joining you agree to receive LINK emails. Unsubscribe any time. <a href="privacy.html">Privacy</a></p></form><b>ADVANCE YOUR WORLD</b>';
+d.querySelector('h2').textContent=c.title;d.querySelector('p').textContent=c.text;const f=d.querySelector('form'),btn=f.querySelector('button');btn.textContent=c.button;
+d.querySelector('.xbtn').onclick=()=>d.remove();
+f.onsubmit=async e=>{e.preventDefault();btn.disabled=true;try{const r=await fetch('/api/contact',{method:'POST',body:new FormData(f)});if(!r.ok)throw 0;f.textContent='Welcome to the ecosystem!'}catch{btn.disabled=false;btn.textContent='Could not join. Try again'}};
+document.body.append(d);try{sessionStorage.flamPop=1}catch{}},c.seconds*1000)}).catch(()=>{});
+</script></body></html>

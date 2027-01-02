@@ -1,4 +1,1 @@
-{
-  "cleanUrls": true,
-  "trailingSlash": false
-}
+{"cleanUrls": true, "trailingSlash": false, "redirects": [{"source": "/marketplace", "destination": "/"}, {"source": "/marketplace.html", "destination": "/"}]}
