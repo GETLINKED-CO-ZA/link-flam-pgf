@@ -8,6 +8,7 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') { const [profiles, bookings, messages] = await Promise.all(['profiles/', 'bookings/', 'messages/'].map(s.all)); return res.json({ profiles, bookings, messages }); }
     const { action, id, data, items } = req.body;
+    if (action === 'popup') { await s.save('settings/popup.json', data); return res.json({ ok: true }); }
     if (action === 'import') { for (const [i, f] of items.entries()) if (/^[\w-]+$/.test(f.id) && !await s.read(`profiles/${f.id}.json`)) await s.save(`profiles/${f.id}.json`, { ...f, status: 'approved', order: i }); return res.json({ ok: true }); }
     if (action === 'order') { await Promise.all(items.map(async (x, i) => { const p = await s.read(`profiles/${x}.json`); if (p) await s.save(`profiles/${x}.json`, { ...p, order: i }); })); return res.json({ ok: true }); }
     const p = await s.read(`profiles/${id}.json`);
